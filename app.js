@@ -59,92 +59,127 @@
     male: 1500
   };
 
+  // 食物库：kcal / protein / carbs / fat 均为该基准份量的数值（宏量单位 g），
+  // 满足 |4×protein + 4×carbs + 9×fat − kcal| ≤ kcal × 15% 的自洽校验。
   const FOODS = [
-    { name: '鸡胸肉', emoji: '🍗', kcal: 133, portion: '100g', tag: '蛋白质' },
-    { name: '水煮蛋', emoji: '🥚', kcal: 78, portion: '1 个', tag: '蛋白质' },
-    { name: '三文鱼', emoji: '🐟', kcal: 208, portion: '100g', tag: '蛋白质' },
-    { name: '虾仁', emoji: '🍤', kcal: 99, portion: '100g', tag: '蛋白质' },
-    { name: '无糖酸奶', emoji: '🥛', kcal: 86, portion: '150g', tag: '蛋白质' },
-    { name: '豆腐', emoji: '🍲', kcal: 84, portion: '100g', tag: '蛋白质' },
-    { name: '牛里脊', emoji: '🥩', kcal: 107, portion: '100g', tag: '蛋白质' },
-    { name: '瘦猪里脊', emoji: '🍖', kcal: 143, portion: '100g', tag: '蛋白质' },
-    { name: '鸡腿肉', emoji: '🍗', kcal: 181, portion: '100g', tag: '蛋白质' },
-    { name: '鳕鱼', emoji: '🐠', kcal: 88, portion: '100g', tag: '蛋白质' },
-    { name: '金枪鱼罐头', emoji: '🥫', kcal: 116, portion: '100g', tag: '蛋白质' },
-    { name: '火鸡胸', emoji: '🦃', kcal: 114, portion: '100g', tag: '蛋白质' },
-    { name: '蛋白粉', emoji: '🥤', kcal: 120, portion: '30g', tag: '蛋白质' },
-    { name: '毛豆', emoji: '🫛', kcal: 131, portion: '100g', tag: '蛋白质' },
-    { name: '鹰嘴豆', emoji: '🫘', kcal: 164, portion: '100g', tag: '蛋白质' },
-    { name: '低脂奶酪', emoji: '🧀', kcal: 72, portion: '30g', tag: '蛋白质' },
-    { name: '燕麦片', emoji: '🥣', kcal: 150, portion: '40g', tag: '碳水' },
-    { name: '糙米饭', emoji: '🍚', kcal: 116, portion: '100g', tag: '碳水' },
-    { name: '全麦面包', emoji: '🍞', kcal: 246, portion: '2 片', tag: '碳水' },
-    { name: '红薯', emoji: '🍠', kcal: 86, portion: '100g', tag: '碳水' },
-    { name: '玉米', emoji: '🌽', kcal: 112, portion: '1 根', tag: '碳水' },
-    { name: '意面', emoji: '🍝', kcal: 158, portion: '100g', tag: '碳水' },
-    { name: '藜麦', emoji: '🌾', kcal: 120, portion: '100g', tag: '碳水' },
-    { name: '荞麦面', emoji: '🍜', kcal: 99, portion: '100g', tag: '碳水' },
-    { name: '土豆', emoji: '🥔', kcal: 77, portion: '100g', tag: '碳水' },
-    { name: '紫薯', emoji: '🍠', kcal: 82, portion: '100g', tag: '碳水' },
-    { name: '全麦卷饼', emoji: '🌯', kcal: 130, portion: '1 张', tag: '碳水' },
-    { name: '米粉', emoji: '🍜', kcal: 109, portion: '100g', tag: '碳水' },
-    { name: '贝贝南瓜', emoji: '🎃', kcal: 91, portion: '100g', tag: '碳水' },
-    { name: '杂粮饭', emoji: '🍚', kcal: 118, portion: '100g', tag: '碳水' },
-    { name: '西兰花', emoji: '🥦', kcal: 34, portion: '100g', tag: '蔬菜' },
-    { name: '生菜沙拉', emoji: '🥬', kcal: 52, portion: '1 份', tag: '蔬菜' },
-    { name: '番茄', emoji: '🍅', kcal: 18, portion: '100g', tag: '蔬菜' },
-    { name: '菠菜', emoji: '🥬', kcal: 23, portion: '100g', tag: '蔬菜' },
-    { name: '胡萝卜', emoji: '🥕', kcal: 41, portion: '100g', tag: '蔬菜' },
-    { name: '黄瓜', emoji: '🥒', kcal: 15, portion: '100g', tag: '蔬菜' },
-    { name: '蘑菇', emoji: '🍄', kcal: 22, portion: '100g', tag: '蔬菜' },
-    { name: '芦笋', emoji: '🌱', kcal: 20, portion: '100g', tag: '蔬菜' },
-    { name: '青椒', emoji: '🫑', kcal: 20, portion: '100g', tag: '蔬菜' },
-    { name: '南瓜', emoji: '🎃', kcal: 26, portion: '100g', tag: '蔬菜' },
-    { name: '紫甘蓝', emoji: '🥬', kcal: 31, portion: '100g', tag: '蔬菜' },
-    { name: '豆芽', emoji: '🌱', kcal: 30, portion: '100g', tag: '蔬菜' },
-    { name: '香蕉', emoji: '🍌', kcal: 93, portion: '1 根', tag: '水果' },
-    { name: '苹果', emoji: '🍎', kcal: 53, portion: '100g', tag: '水果' },
-    { name: '蓝莓', emoji: '🫐', kcal: 57, portion: '100g', tag: '水果' },
-    { name: '橙子', emoji: '🍊', kcal: 62, portion: '1 个', tag: '水果' },
-    { name: '猕猴桃', emoji: '🥝', kcal: 42, portion: '1 个', tag: '水果' },
-    { name: '草莓', emoji: '🍓', kcal: 32, portion: '100g', tag: '水果' },
-    { name: '葡萄', emoji: '🍇', kcal: 69, portion: '100g', tag: '水果' },
-    { name: '西瓜', emoji: '🍉', kcal: 30, portion: '100g', tag: '水果' },
-    { name: '梨', emoji: '🍐', kcal: 101, portion: '1 个', tag: '水果' },
-    { name: '火龙果', emoji: '🍈', kcal: 60, portion: '100g', tag: '水果' },
-    { name: '芒果', emoji: '🥭', kcal: 60, portion: '100g', tag: '水果' },
-    { name: '樱桃', emoji: '🍒', kcal: 63, portion: '100g', tag: '水果' },
-    { name: '牛油果', emoji: '🥑', kcal: 160, portion: '100g', tag: '脂肪' },
-    { name: '杏仁', emoji: '🥜', kcal: 164, portion: '28g', tag: '脂肪' },
-    { name: '核桃', emoji: '🌰', kcal: 185, portion: '28g', tag: '脂肪' },
-    { name: '花生酱', emoji: '🥜', kcal: 94, portion: '1 勺', tag: '脂肪' },
-    { name: '橄榄油', emoji: '🫒', kcal: 119, portion: '1 勺', tag: '脂肪' },
-    { name: '亚麻籽', emoji: '🌾', kcal: 53, portion: '10g', tag: '脂肪' },
-    { name: '腰果', emoji: '🌰', kcal: 157, portion: '28g', tag: '脂肪' },
-    { name: '黑芝麻', emoji: '🌰', kcal: 56, portion: '10g', tag: '脂肪' },
-    { name: '黑咖啡', emoji: '☕', kcal: 5, portion: '1 杯', tag: '饮品' },
-    { name: '牛奶', emoji: '🥛', kcal: 134, portion: '250ml', tag: '蛋白质' },
-    { name: '无糖豆浆', emoji: '🥛', kcal: 40, portion: '250ml', tag: '饮品' },
-    { name: '绿茶', emoji: '🍵', kcal: 0, portion: '1 杯', tag: '饮品' },
-    { name: '零度可乐', emoji: '🥤', kcal: 0, portion: '1 罐', tag: '饮品' },
-    { name: '蛋白奶昔', emoji: '🥛', kcal: 160, portion: '1 杯', tag: '饮品' },
-    { name: '椰子水', emoji: '🥥', kcal: 45, portion: '250ml', tag: '饮品' }
+    { name: '鸡胸肉', emoji: '🍗', kcal: 165, portion: '100g', tag: '蛋白质', protein: 31, carbs: 0, fat: 3.6 },
+    { name: '水煮蛋', emoji: '🥚', kcal: 78, portion: '1 个', tag: '蛋白质', protein: 6.3, carbs: 0.6, fat: 5.3 },
+    { name: '三文鱼', emoji: '🐟', kcal: 208, portion: '100g', tag: '蛋白质', protein: 20, carbs: 0, fat: 13 },
+    { name: '虾仁', emoji: '🍤', kcal: 99, portion: '100g', tag: '蛋白质', protein: 20.3, carbs: 0.2, fat: 1.3 },
+    { name: '无糖酸奶', emoji: '🥛', kcal: 86, portion: '150g', tag: '蛋白质', protein: 5.4, carbs: 7.2, fat: 3.6 },
+    { name: '豆腐', emoji: '🍲', kcal: 84, portion: '100g', tag: '蛋白质', protein: 8.1, carbs: 1.9, fat: 4.8 },
+    { name: '牛里脊', emoji: '🥩', kcal: 107, portion: '100g', tag: '蛋白质', protein: 22, carbs: 0, fat: 2.4 },
+    { name: '瘦猪里脊', emoji: '🍖', kcal: 143, portion: '100g', tag: '蛋白质', protein: 21, carbs: 0, fat: 5.7 },
+    { name: '鸡腿肉', emoji: '🍗', kcal: 181, portion: '100g', tag: '蛋白质', protein: 26, carbs: 0, fat: 8.5 },
+    { name: '鳕鱼', emoji: '🐠', kcal: 88, portion: '100g', tag: '蛋白质', protein: 19, carbs: 0, fat: 1 },
+    { name: '金枪鱼罐头', emoji: '🥫', kcal: 116, portion: '100g', tag: '蛋白质', protein: 25, carbs: 0, fat: 1 },
+    { name: '火鸡胸', emoji: '🦃', kcal: 114, portion: '100g', tag: '蛋白质', protein: 24, carbs: 0, fat: 1.7 },
+    { name: '蛋白粉', emoji: '🥤', kcal: 120, portion: '30g', tag: '蛋白质', protein: 24, carbs: 1.5, fat: 1.2 },
+    { name: '毛豆', emoji: '🫛', kcal: 131, portion: '100g', tag: '蛋白质', protein: 11, carbs: 9, fat: 5.2 },
+    { name: '鹰嘴豆', emoji: '🫘', kcal: 164, portion: '100g', tag: '蛋白质', protein: 9, carbs: 27, fat: 2.6 },
+    { name: '低脂奶酪', emoji: '🧀', kcal: 72, portion: '30g', tag: '蛋白质', protein: 7, carbs: 1, fat: 4.2 },
+    { name: '燕麦片', emoji: '🥣', kcal: 150, portion: '40g', tag: '碳水', protein: 5.4, carbs: 26, fat: 3 },
+    { name: '糙米饭', emoji: '🍚', kcal: 116, portion: '100g', tag: '碳水', protein: 2.6, carbs: 24, fat: 0.9 },
+    { name: '全麦面包', emoji: '🍞', kcal: 246, portion: '2 片', tag: '碳水', protein: 12, carbs: 41, fat: 3.5 },
+    { name: '红薯', emoji: '🍠', kcal: 86, portion: '100g', tag: '碳水', protein: 1.6, carbs: 20.1, fat: 0.1 },
+    { name: '玉米', emoji: '🌽', kcal: 112, portion: '1 根', tag: '碳水', protein: 3.9, carbs: 22, fat: 1.5 },
+    { name: '意面', emoji: '🍝', kcal: 158, portion: '100g', tag: '碳水', protein: 6, carbs: 30, fat: 1.1 },
+    { name: '藜麦', emoji: '🌾', kcal: 120, portion: '100g', tag: '碳水', protein: 4.4, carbs: 21.3, fat: 1.9 },
+    { name: '荞麦面', emoji: '🍜', kcal: 99, portion: '100g', tag: '碳水', protein: 5.1, carbs: 21, fat: 0.5 },
+    { name: '土豆', emoji: '🥔', kcal: 77, portion: '100g', tag: '碳水', protein: 2, carbs: 17, fat: 0.1 },
+    { name: '紫薯', emoji: '🍠', kcal: 82, portion: '100g', tag: '碳水', protein: 1.3, carbs: 17.7, fat: 0.2 },
+    { name: '全麦卷饼', emoji: '🌯', kcal: 130, portion: '1 张', tag: '碳水', protein: 4.5, carbs: 20, fat: 3.5 },
+    { name: '米粉', emoji: '🍜', kcal: 109, portion: '100g', tag: '碳水', protein: 1.5, carbs: 24.5, fat: 0.2 },
+    { name: '贝贝南瓜', emoji: '🎃', kcal: 91, portion: '100g', tag: '碳水', protein: 1.9, carbs: 19.6, fat: 0.4 },
+    { name: '杂粮饭', emoji: '🍚', kcal: 118, portion: '100g', tag: '碳水', protein: 3, carbs: 24, fat: 1, alias: '米饭' },
+    { name: '西兰花', emoji: '🥦', kcal: 34, portion: '100g', tag: '蔬菜', protein: 2.8, carbs: 5, fat: 0.4 },
+    { name: '生菜沙拉', emoji: '🥬', kcal: 52, portion: '1 份', tag: '蔬菜', protein: 1.5, carbs: 6, fat: 2.2 },
+    { name: '番茄', emoji: '🍅', kcal: 18, portion: '100g', tag: '蔬菜', protein: 0.9, carbs: 3.5, fat: 0.2 },
+    { name: '菠菜', emoji: '🥬', kcal: 23, portion: '100g', tag: '蔬菜', protein: 2.9, carbs: 1.4, fat: 0.4 },
+    { name: '胡萝卜', emoji: '🥕', kcal: 41, portion: '100g', tag: '蔬菜', protein: 0.9, carbs: 9.6, fat: 0.2 },
+    { name: '黄瓜', emoji: '🥒', kcal: 15, portion: '100g', tag: '蔬菜', protein: 0.7, carbs: 2.6, fat: 0.1 },
+    { name: '蘑菇', emoji: '🍄', kcal: 22, portion: '100g', tag: '蔬菜', protein: 3.1, carbs: 1, fat: 0.3 },
+    { name: '芦笋', emoji: '🌱', kcal: 20, portion: '100g', tag: '蔬菜', protein: 2.2, carbs: 2, fat: 0.1 },
+    { name: '青椒', emoji: '🫑', kcal: 20, portion: '100g', tag: '蔬菜', protein: 0.9, carbs: 3.8, fat: 0.2 },
+    { name: '南瓜', emoji: '🎃', kcal: 26, portion: '100g', tag: '蔬菜', protein: 1, carbs: 5.2, fat: 0.1 },
+    { name: '紫甘蓝', emoji: '🥬', kcal: 31, portion: '100g', tag: '蔬菜', protein: 1.4, carbs: 6.6, fat: 0.2 },
+    { name: '豆芽', emoji: '🌱', kcal: 30, portion: '100g', tag: '蔬菜', protein: 2.1, carbs: 4.5, fat: 0.2 },
+    { name: '香蕉', emoji: '🍌', kcal: 93, portion: '1 根', tag: '水果', protein: 1.2, carbs: 21, fat: 0.4 },
+    { name: '苹果', emoji: '🍎', kcal: 53, portion: '100g', tag: '水果', protein: 0.3, carbs: 14, fat: 0.2 },
+    { name: '蓝莓', emoji: '🫐', kcal: 57, portion: '100g', tag: '水果', protein: 0.7, carbs: 14.5, fat: 0.3 },
+    { name: '橙子', emoji: '🍊', kcal: 62, portion: '1 个', tag: '水果', protein: 1.2, carbs: 13.8, fat: 0.2 },
+    { name: '猕猴桃', emoji: '🥝', kcal: 42, portion: '1 个', tag: '水果', protein: 0.8, carbs: 9.6, fat: 0.4 },
+    { name: '草莓', emoji: '🍓', kcal: 32, portion: '100g', tag: '水果', protein: 0.7, carbs: 7.7, fat: 0.3 },
+    { name: '葡萄', emoji: '🍇', kcal: 69, portion: '100g', tag: '水果', protein: 0.7, carbs: 18.1, fat: 0.2 },
+    { name: '西瓜', emoji: '🍉', kcal: 30, portion: '100g', tag: '水果', protein: 0.6, carbs: 7, fat: 0.2 },
+    { name: '梨', emoji: '🍐', kcal: 101, portion: '1 个', tag: '水果', protein: 0.6, carbs: 24, fat: 0.3 },
+    { name: '火龙果', emoji: '🍈', kcal: 60, portion: '100g', tag: '水果', protein: 1.1, carbs: 13.3, fat: 0.4 },
+    { name: '芒果', emoji: '🥭', kcal: 60, portion: '100g', tag: '水果', protein: 0.8, carbs: 15, fat: 0.4 },
+    { name: '樱桃', emoji: '🍒', kcal: 63, portion: '100g', tag: '水果', protein: 1.1, carbs: 16, fat: 0.2 },
+    { name: '牛油果', emoji: '🥑', kcal: 160, portion: '100g', tag: '脂肪', protein: 2, carbs: 8.5, fat: 14.7 },
+    { name: '杏仁', emoji: '🥜', kcal: 164, portion: '28g', tag: '脂肪', protein: 6, carbs: 6.1, fat: 14.3 },
+    { name: '核桃', emoji: '🌰', kcal: 185, portion: '28g', tag: '脂肪', protein: 4.3, carbs: 3.9, fat: 18.5 },
+    { name: '花生酱', emoji: '🥜', kcal: 94, portion: '1 勺', tag: '脂肪', protein: 3.7, carbs: 3.2, fat: 8 },
+    { name: '橄榄油', emoji: '🫒', kcal: 119, portion: '1 勺', tag: '脂肪', protein: 0, carbs: 0, fat: 13.2 },
+    { name: '亚麻籽', emoji: '🌾', kcal: 53, portion: '10g', tag: '脂肪', protein: 1.8, carbs: 2.9, fat: 4.2 },
+    { name: '腰果', emoji: '🌰', kcal: 157, portion: '28g', tag: '脂肪', protein: 5.2, carbs: 8.6, fat: 12.4 },
+    { name: '黑芝麻', emoji: '🌰', kcal: 56, portion: '10g', tag: '脂肪', protein: 1.9, carbs: 2.4, fat: 4.6 },
+    { name: '黑咖啡', emoji: '☕', kcal: 5, portion: '1 杯', tag: '饮品', protein: 0.5, carbs: 0.5, fat: 0.1 },
+    { name: '牛奶', emoji: '🥛', kcal: 134, portion: '250ml', tag: '蛋白质', protein: 8, carbs: 12, fat: 5 },
+    { name: '无糖豆浆', emoji: '🥛', kcal: 40, portion: '250ml', tag: '饮品', protein: 3.5, carbs: 1.5, fat: 1.9 },
+    { name: '绿茶', emoji: '🍵', kcal: 0, portion: '1 杯', tag: '饮品', protein: 0, carbs: 0, fat: 0 },
+    { name: '零度可乐', emoji: '🥤', kcal: 0, portion: '1 罐', tag: '饮品', protein: 0, carbs: 0, fat: 0 },
+    { name: '蛋白奶昔', emoji: '🥛', kcal: 160, portion: '1 杯', tag: '饮品', protein: 20, carbs: 10, fat: 3.5 },
+    { name: '椰子水', emoji: '🥥', kcal: 45, portion: '250ml', tag: '饮品', protein: 1.7, carbs: 8.9, fat: 0.5 },
+    // —— 中式主食 ——
+    { name: '白米饭', emoji: '🍚', kcal: 116, portion: '100g', tag: '碳水', protein: 2.6, carbs: 25.9, fat: 0.3 },
+    { name: '馒头', emoji: '🍞', kcal: 223, portion: '100g', tag: '碳水', protein: 7, carbs: 47, fat: 1.1 },
+    { name: '花卷', emoji: '🥐', kcal: 217, portion: '100g', tag: '碳水', protein: 6.6, carbs: 45.6, fat: 1 },
+    { name: '面条', emoji: '🍜', kcal: 110, portion: '100g', tag: '碳水', protein: 3.9, carbs: 22.8, fat: 0.4 },
+    { name: '白粥', emoji: '🥣', kcal: 46, portion: '100g', tag: '碳水', protein: 1.1, carbs: 9.9, fat: 0.3 },
+    { name: '饺子', emoji: '🥟', kcal: 450, portion: '1 份', tag: '碳水', protein: 16, carbs: 56, fat: 17 },
+    { name: '肉包子', emoji: '🥟', kcal: 230, portion: '1 个', tag: '碳水', protein: 8, carbs: 30, fat: 8.5 },
+    { name: '油条', emoji: '🥖', kcal: 388, portion: '100g', tag: '碳水', protein: 6.9, carbs: 51, fat: 17.6 },
+    { name: '蛋炒饭', emoji: '🍚', kcal: 520, portion: '1 份', tag: '碳水', protein: 13, carbs: 65, fat: 21 },
+    // —— 家常菜 ——
+    { name: '番茄炒蛋', emoji: '🍅', kcal: 240, portion: '200g', tag: '家常菜', protein: 9, carbs: 12, fat: 16.5 },
+    { name: '红烧肉', emoji: '🍖', kcal: 460, portion: '150g', tag: '家常菜', protein: 12, carbs: 10, fat: 41 },
+    { name: '麻婆豆腐', emoji: '🌶️', kcal: 220, portion: '200g', tag: '家常菜', protein: 12, carbs: 9, fat: 14.5 },
+    { name: '宫保鸡丁', emoji: '🥜', kcal: 340, portion: '220g', tag: '家常菜', protein: 22, carbs: 15, fat: 19.5 },
+    { name: '鱼香肉丝', emoji: '🥕', kcal: 250, portion: '200g', tag: '家常菜', protein: 12, carbs: 20, fat: 12.5 },
+    { name: '清炒时蔬', emoji: '🥬', kcal: 90, portion: '200g', tag: '家常菜', protein: 3, carbs: 7, fat: 5.5 },
+    { name: '可乐鸡翅', emoji: '🍗', kcal: 350, portion: '200g', tag: '家常菜', protein: 20, carbs: 18, fat: 20 },
+    { name: '酸辣土豆丝', emoji: '🥔', kcal: 180, portion: '180g', tag: '家常菜', protein: 3.5, carbs: 26, fat: 7 },
+    { name: '青椒肉丝', emoji: '🫑', kcal: 240, portion: '200g', tag: '家常菜', protein: 12, carbs: 10, fat: 16 },
+    { name: '红烧茄子', emoji: '🍆', kcal: 280, portion: '200g', tag: '家常菜', protein: 5, carbs: 22, fat: 18 },
+    { name: '回锅肉', emoji: '🥓', kcal: 430, portion: '180g', tag: '家常菜', protein: 14, carbs: 10, fat: 35 },
+    { name: '木须肉', emoji: '🥚', kcal: 280, portion: '220g', tag: '家常菜', protein: 14, carbs: 14, fat: 17 },
+    { name: '干煸豆角', emoji: '🫛', kcal: 250, portion: '180g', tag: '家常菜', protein: 6, carbs: 16, fat: 17 },
+    // —— 外卖 / 快餐 ——
+    { name: '黄焖鸡', emoji: '🍗', kcal: 650, portion: '1 份', tag: '外卖', protein: 35, carbs: 25, fat: 42 },
+    { name: '螺蛳粉', emoji: '🍜', kcal: 640, portion: '1 碗', tag: '外卖', protein: 18, carbs: 92, fat: 21 },
+    { name: '麻辣烫', emoji: '🍲', kcal: 600, portion: '1 份', tag: '外卖', protein: 25, carbs: 55, fat: 27 },
+    { name: '汉堡', emoji: '🍔', kcal: 550, portion: '1 个', tag: '外卖', protein: 25, carbs: 45, fat: 28 },
+    { name: '炸鸡', emoji: '🍗', kcal: 350, portion: '1 份', tag: '外卖', protein: 21, carbs: 15, fat: 22.5 },
+    { name: '披萨', emoji: '🍕', kcal: 900, portion: '1 份', tag: '外卖', protein: 38, carbs: 98, fat: 38 },
+    { name: '酸菜鱼', emoji: '🐟', kcal: 480, portion: '1 份', tag: '外卖', protein: 30, carbs: 18, fat: 30 },
+    { name: '兰州拉面', emoji: '🍜', kcal: 550, portion: '1 碗', tag: '外卖', protein: 24, carbs: 75, fat: 15 },
+    { name: '猪脚饭', emoji: '🥡', kcal: 750, portion: '1 份', tag: '外卖', protein: 28, carbs: 90, fat: 30 },
+    { name: '煎饼果子', emoji: '🌯', kcal: 540, portion: '1 份', tag: '外卖', protein: 15, carbs: 65, fat: 23 },
+    { name: '牛肉面', emoji: '🥣', kcal: 600, portion: '1 碗', tag: '外卖', protein: 28, carbs: 80, fat: 17 },
+    // —— 饮品 / 零食 ——
+    { name: '全糖奶茶', emoji: '🧋', kcal: 340, portion: '1 杯', tag: '饮品', protein: 4, carbs: 55, fat: 10 },
+    { name: '少糖奶茶', emoji: '🧋', kcal: 220, portion: '1 杯', tag: '饮品', protein: 4, carbs: 36, fat: 6.5 },
+    { name: '拿铁', emoji: '☕', kcal: 180, portion: '1 杯', tag: '饮品', protein: 10, carbs: 15, fat: 8 },
+    { name: '美式咖啡', emoji: '☕', kcal: 5, portion: '1 杯', tag: '饮品', protein: 0.5, carbs: 0.5, fat: 0.1 },
+    { name: '啤酒', emoji: '🍺', kcal: 60, portion: '1 瓶', tag: '饮品', protein: 1.6, carbs: 14, fat: 0 },
+    { name: '薯片', emoji: '🍟', kcal: 548, portion: '100g', tag: '零食', protein: 6, carbs: 53, fat: 34 },
+    { name: '夹心饼干', emoji: '🍪', kcal: 480, portion: '100g', tag: '零食', protein: 6, carbs: 68, fat: 20 },
+    { name: '奶油蛋糕', emoji: '🍰', kcal: 320, portion: '1 份', tag: '零食', protein: 6, carbs: 40, fat: 15 },
+    { name: '巧克力', emoji: '🍫', kcal: 546, portion: '100g', tag: '零食', protein: 6.5, carbs: 58, fat: 31 },
+    { name: '冰淇淋', emoji: '🍦', kcal: 207, portion: '1 份', tag: '零食', protein: 3.5, carbs: 26, fat: 9.5 },
+    { name: '炒瓜子', emoji: '🌰', kcal: 570, portion: '100g', tag: '零食', protein: 20, carbs: 14, fat: 49 }
   ];
-
-  // 每份蛋白质克数（用于首页蛋白质进度估算，自定义食物按 0 计）。
-  const FOOD_PROTEIN = {
-    '鸡胸肉': 31, '水煮蛋': 6, '三文鱼': 20, '虾仁': 20, '无糖酸奶': 5, '豆腐': 8,
-    '牛里脊': 22, '瘦猪里脊': 21, '鸡腿肉': 24, '鳕鱼': 18, '金枪鱼罐头': 25, '火鸡胸': 22,
-    '蛋白粉': 24, '毛豆': 11, '鹰嘴豆': 9, '低脂奶酪': 6, '牛奶': 7,
-    '燕麦片': 5, '糙米饭': 3, '全麦面包': 7, '红薯': 2, '玉米': 4, '意面': 6, '藜麦': 4,
-    '荞麦面': 5, '土豆': 2, '紫薯': 2, '全麦卷饼': 4, '米粉': 2, '贝贝南瓜': 2, '杂粮饭': 3,
-    '西兰花': 3, '生菜沙拉': 1, '番茄': 1, '菠菜': 3, '胡萝卜': 1, '黄瓜': 1, '蘑菇': 3,
-    '芦笋': 2, '青椒': 1, '南瓜': 1, '紫甘蓝': 1, '豆芽': 3,
-    '香蕉': 1, '苹果': 0, '蓝莓': 1, '橙子': 1, '猕猴桃': 1, '草莓': 1, '葡萄': 1,
-    '西瓜': 1, '梨': 0, '火龙果': 1, '芒果': 1, '樱桃': 1,
-    '牛油果': 2, '杏仁': 6, '核桃': 4, '花生酱': 3, '橄榄油': 0, '亚麻籽': 2, '腰果': 5, '黑芝麻': 2,
-    '黑咖啡': 0, '无糖豆浆': 3, '绿茶': 0, '零度可乐': 0, '蛋白奶昔': 20, '椰子水': 0
-  };
 
   const MEAL_TYPES = [
     { key: 'breakfast', name: '早餐', emoji: '🌅' },
@@ -632,6 +667,8 @@
   let activeFilter = 'all';
   let searchTerm = '';
   let selectedMealType = 'lunch';
+  // 食物库快捷分组：all 全部 / often 常吃 / recent 最近（与搜索词、分类 chip 三者取交集）
+  let quickFilter = 'all';
   let pendingRecalc = null;
   let editingWorkoutKey = null;
   let workoutDraft = [];
@@ -858,13 +895,28 @@
     syncProfileWeightFromRecords();
   }
 
-  function showToast(message) {
+  function showToast(message, options = {}) {
     const toast = $('#toast');
     if (!toast) return;
-    toast.textContent = message;
+    const actionText = options.actionText ? String(options.actionText) : '';
+    const onAction = typeof options.onAction === 'function' ? options.onAction : null;
+    const canAct = Boolean(actionText && onAction);
+    toast.classList.toggle('has-action', canAct);
+    // toast 现在用 innerHTML 渲染，message 可能含用户输入（如自定义食物名），必须转义
+    if (canAct) {
+      toast.innerHTML = `${escapeHtml(message)}<button class="toast-action" type="button">${escapeHtml(actionText)}</button>`;
+      toast.querySelector('.toast-action').addEventListener('click', () => {
+        toast.classList.remove('show');
+        clearTimeout(toastTimer);
+        onAction();
+      });
+    } else {
+      toast.textContent = message;
+    }
     toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+    // 带操作按钮的提示停留 5 秒，给用户足够的撤销窗口
+    toastTimer = setTimeout(() => toast.classList.remove('show'), canAct ? 5000 : 2400);
   }
 
   function todayLabel() {
@@ -873,9 +925,28 @@
     return `${now.getMonth() + 1}月${now.getDate()}日 · 周${weekdays[now.getDay()]}`;
   }
 
+  // 任意日期键的标题文案：今天带「今天」前缀；跨年日期带年份，避免只看「1月3日」不知道是哪年
+  function dayLabel(key) {
+    const date = parseDateKey(key);
+    const now = new Date();
+    const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+    const monthDay = `${date.getMonth() + 1}月${date.getDate()}日`;
+    const weekday = `周${weekdays[date.getDay()]}`;
+    if (key === dateKey(now)) return `今天 · ${monthDay} · ${weekday}`;
+    if (date.getFullYear() !== now.getFullYear()) return `${date.getFullYear()}年${monthDay} · ${weekday}`;
+    return `${monthDay} · ${weekday}`;
+  }
+
   /* ------------------------------------------------------------------------
      数据与存储
      ------------------------------------------------------------------------ */
+
+  // 热量安全下限的单一真相源：不低于性别最低摄入，且不低于 BMR 的 1.1 倍。
+  // computeMetrics 与 goalSafety 都从这里取值，保证「算出来的目标」和「安全门槛」永远一致。
+  function safeTargetFloor(profile, bmr) {
+    const base = MIN_CALORIES[profile.sex] || 1200;
+    return Math.max(base, Math.round((bmr * 1.1) / 10) * 10);
+  }
 
   function computeMetrics(profile) {
     const weight = clamp(profile.weight, 30, 300);
@@ -893,8 +964,13 @@
     const tdee = bmr * (ACTIVITY_FACTORS[profile.activity] || 1.375);
     const isMaintain = profile.goalType === 'maintain';
     const deficit = isMaintain ? 0 : (DEFICITS[profile.intensity] || 500);
-    const floor = MIN_CALORIES[profile.sex] || 1200;
-    const target = Math.max(floor, Math.round((tdee - deficit) / 10) * 10);
+    const floor = safeTargetFloor(profile, bmr);
+    const rawTarget = Math.round((tdee - deficit) / 10) * 10;
+    const target = Math.max(floor, rawTarget);
+    // 缺口被安全下限压缩：真实缺口小于预设缺口，展示与周减重都按实际缺口算。
+    const floorCapped = target > rawTarget;
+    // 极端情况：按安全下限吃已高于每日总消耗（维持都吃不够）。
+    const floorAboveTdee = floor > tdee;
     // 健身频率越高，蛋白质越高、脂肪占比越低；有体脂率时按瘦体重计算蛋白质。
     const trainingKey = TRAINING_FACTORS[profile.training] ? profile.training : 'low';
     const training = TRAINING_FACTORS[trainingKey];
@@ -907,6 +983,9 @@
       bmr: Math.round(bmr),
       tdee: Math.round(tdee),
       target,
+      floor,
+      floorCapped,
+      floorAboveTdee,
       protein,
       fat,
       carbs,
@@ -944,15 +1023,13 @@
       }
     }
     const metrics = computeMetrics(profile);
-    const floor = profile.sex === 'male' ? 1500 : 1200;
-    const minTarget = Math.max(floor, metrics.bmr * 1.1);
-    if (metrics.target < minTarget) {
-      errors.push(`目标热量低于安全下限，最低可行目标约 ${formatNumber(Math.ceil(minTarget / 10) * 10)} kcal`);
-    }
+    // target 已由 computeMetrics 按 safeTargetFloor 抬底，不会再出现「低于安全下限」的死路；
+    // 仅标记极端情况：安全下限高于 TDEE（维持都吃不够），由保存入口弹窗给出「按安全下限设定」出路。
+    const floorAboveTdee = profile.goalType === 'cut' && metrics.floorAboveTdee;
     if (profile.goalType === 'cut' && metrics.weeklyLoss > profile.weight * 0.01) {
       warnings.push(`每周约 −${metrics.weeklyLoss.toFixed(2)} kg，超过体重的 1%，建议选择更温和的节奏`);
     }
-    return { errors, warnings, metrics, bmi };
+    return { errors, warnings, metrics, bmi, floorAboveTdee };
   }
 
   function recordBudgetChange(oldTarget, newTarget, reason, weight) {
@@ -1040,6 +1117,25 @@
     }));
   }
 
+  // 示例模式的食物使用统计：让「常吃 / 最近」分组在演示数据下也有内容
+  function createDemoFoodUsage() {
+    const at = (dayOffset, hour, minute) => {
+      const date = new Date();
+      date.setDate(date.getDate() - dayOffset);
+      date.setHours(hour, minute, 0, 0);
+      return date.toISOString();
+    };
+    return {
+      鸡胸肉: { count: 6, last: at(0, 12, 20) },
+      燕麦片: { count: 5, last: at(0, 8, 10) },
+      水煮蛋: { count: 4, last: at(1, 8, 15) },
+      糙米饭: { count: 3, last: at(0, 12, 25) },
+      西兰花: { count: 2, last: at(2, 12, 30) },
+      三文鱼: { count: 1, last: at(1, 18, 30) },
+      苹果: { count: 1, last: at(0, 15, 30) }
+    };
+  }
+
   function defaultProfile() {
     return {
       sex: 'female',
@@ -1096,6 +1192,8 @@
       lastBudgetDate: null,
       recalcDismissedWeight: null,
       goalRiskAcks: [],
+      favoriteFoods: [],
+      foodUsage: {},
       tipIndex: 0
     };
   }
@@ -1173,6 +1271,8 @@
       lastBudgetDate: today,
       recalcDismissedWeight: null,
       goalRiskAcks: [],
+      favoriteFoods: ['鸡胸肉', '水煮蛋', '燕麦片'],
+      foodUsage: createDemoFoodUsage(),
       tipIndex: 0
     };
   }
@@ -1217,6 +1317,8 @@
               lastBudgetDate: demo.lastBudgetDate || null,
               recalcDismissedWeight: Number(demo.recalcDismissedWeight) || null,
               goalRiskAcks: Array.isArray(demo.goalRiskAcks) ? demo.goalRiskAcks.slice(-20) : [],
+              favoriteFoods: normalizeFavoriteFoods(demo.favoriteFoods),
+              foodUsage: normalizeFoodUsage(demo.foodUsage),
               tipIndex: Number.isFinite(demo.tipIndex) ? demo.tipIndex : 0
             };
           }
@@ -1295,6 +1397,8 @@
         lastBudgetDate: parsed.lastBudgetDate || (profile ? dateKey() : null),
         recalcDismissedWeight: Number(parsed.recalcDismissedWeight) || null,
         goalRiskAcks: Array.isArray(parsed.goalRiskAcks) ? parsed.goalRiskAcks.slice(-20) : [],
+        favoriteFoods: normalizeFavoriteFoods(parsed.favoriteFoods),
+        foodUsage: normalizeFoodUsage(parsed.foodUsage),
         tipIndex: Number.isFinite(parsed.tipIndex) ? parsed.tipIndex : 0
       };
     } catch (error) {
@@ -1363,22 +1467,60 @@
     return cups;
   }
 
+  // 汇总某天的宏量摄入；旧记录缺 carbs/fat 字段时按 0 处理，不产生 NaN。
+  // 饮食页、首页、周报统一从这里取数，避免三处各算一遍。
+  function dayMacros(key) {
+    const list = Array.isArray(state.meals[key]) ? state.meals[key] : [];
+    const sum = list.reduce(
+      (acc, meal) => {
+        acc.kcal += Number(meal.kcal) || 0;
+        acc.protein += Number(meal.protein) || 0;
+        acc.carbs += Number(meal.carbs) || 0;
+        acc.fat += Number(meal.fat) || 0;
+        return acc;
+      },
+      { kcal: 0, protein: 0, carbs: 0, fat: 0 }
+    );
+    return {
+      kcal: Math.round(sum.kcal * 10) / 10,
+      protein: Math.round(sum.protein * 10) / 10,
+      carbs: Math.round(sum.carbs * 10) / 10,
+      fat: Math.round(sum.fat * 10) / 10
+    };
+  }
+
+  // 克数展示：整数不带小数位，非整数保留 1 位。
+  function formatGrams(value) {
+    const rounded = Math.round((Number(value) || 0) * 10) / 10;
+    return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+  }
+
   function totalIntake() {
-    return todayMeals().reduce((sum, meal) => sum + (Number(meal.kcal) || 0), 0);
+    return dayMacros(dateKey()).kcal;
   }
 
   function totalProtein() {
-    return todayMeals().reduce((sum, meal) => sum + (Number(meal.protein) || 0), 0);
+    return dayMacros(dateKey()).protein;
   }
 
   function todayBurned() {
-    return todayExercises().reduce((sum, item) => sum + (Number(item.kcal) || 0), 0);
+    return exerciseBurnedOn(dateKey());
+  }
+
+  // 某天运动记录的总消耗：饮食页补记历史日期时按当天回补，其他页面仍取今天
+  function exerciseBurnedOn(key) {
+    const list = state.exercises[key];
+    return (Array.isArray(list) ? list : []).reduce((sum, item) => sum + (Number(item.kcal) || 0), 0);
+  }
+
+  function refundForDate(key) {
+    const rateRaw = Number(state.settings && state.settings.refundRate);
+    const rate = Number.isFinite(rateRaw) ? clamp(rateRaw, 0, 1) : 0.5;
+    return Math.round((exerciseBurnedOn(key) * rate) / 10) * 10;
   }
 
   function exerciseRefund() {
-    const rateRaw = Number(state.settings && state.settings.refundRate);
-    const rate = Number.isFinite(rateRaw) ? clamp(rateRaw, 0, 1) : 0.5;
-    return Math.round((todayBurned() * rate) / 10) * 10;
+    return refundForDate(dateKey());
   }
 
   function refundPercent() {
@@ -1434,9 +1576,11 @@
     return Boolean(state.onboarding && !state.onboarding.done && !state.onboarding.demo);
   }
 
-  // 示例模式允许在当前浏览会话内记录，数据只写入 sessionStorage。
+  // 示例模式只读，避免用户把演示数据当成自己的记录。
   function guardDemoWrite() {
-    return false;
+    if (!isDemoMode()) return false;
+    showToast('示例模式仅供浏览，完成设置后才能记录');
+    return true;
   }
 
   function exportBackup() {
@@ -1537,7 +1681,7 @@
     banner.className = 'demo-banner';
     banner.innerHTML = `
       <div class="container demo-banner-inner">
-        <span><b>示例数据</b> · 可随便体验，记录只保留在本次浏览</span>
+        <span><b>示例数据</b> · 仅供浏览，完成设置后即可记录</span>
         <span class="demo-banner-actions">
           <a class="demo-banner-link" href="setup.html">去设置</a>
           <button class="demo-banner-clear" type="button" data-demo-clear>清除示例</button>
@@ -2078,6 +2222,10 @@
     if (desc) {
       if (maintain) {
         desc.innerHTML = '维持模式：每日目标按总消耗设定。';
+      } else if (metrics.floorCapped) {
+        const gap = Math.max(0, metrics.tdee - metrics.target);
+        desc.innerHTML = `目标热量已按安全下限设定为 <b>${formatNumber(metrics.target)} kcal</b>，`
+          + `实际每日缺口 ${formatNumber(gap)} kcal，预计每周减重约 <b>${formatWeightValue(metrics.weeklyLoss, 2)}</b> ${weightUnit()}。`;
       } else {
         const goal = Number(state.goalWeight);
         let goalDate = '';
@@ -2174,6 +2322,17 @@ if (safety.errors.some((message) => message.includes('BMI 已低于 18.5'))) {
       if (safety.errors.length) {
         showToast(safety.errors[0]);
         return;
+      }
+      if (safety.floorAboveTdee) {
+        const proceed = await showConfirmDialog({
+          title: '安全下限高于每日总消耗',
+          message: `按安全下限每日需摄入 ${formatNumber(safety.metrics.floor)} kcal，`
+            + `已高于你的每日总消耗 ${formatNumber(safety.metrics.tdee)} kcal（处于维持/盈余）。`
+            + '建议提高日常活动量，或选择维持体重。',
+          confirmText: '按安全下限设定',
+          cancelText: '返回修改'
+        });
+        if (!proceed) return;
       }
 
       let finalGoal = goal;
@@ -2682,25 +2841,71 @@ const saveGoal = async () => {
      饮食页
      ------------------------------------------------------------------------ */
 
-  function renderDiet() {
-    const intake = totalIntake();
-    const target = dailyBudget();
-    const metrics = computeMetrics(state.profile);
-    const proteinEl = $('#dietProtein');
-    if (proteinEl) {
-      proteinEl.textContent = String(metrics.protein);
-      $('#dietCarbs').textContent = String(metrics.carbs);
-      $('#dietFat').textContent = String(metrics.fat);
+  // 当前查看的日期（YYYY-MM-DD）：默认今天，可切到任意过去日期补记（T-008）
+  let viewDate = dateKey();
+
+  // diet.html?date= 参数：格式合法且不晚于今天才生效，其余一律回落今天
+  function normalizeViewDate(value) {
+    const today = dateKey();
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return today;
+    const parsed = parseDateKey(value);
+    if (dateKey(parsed) !== value) return today;
+    return value > today ? today : value;
+  }
+
+  // 切换查看日期；未来日期回落今天并提示。切走时丢弃待弹出的份量面板计时，避免写错日期
+  function setViewDate(key) {
+    const today = dateKey();
+    if (key > today) {
+      viewDate = today;
+      showToast('不能查看未来日期');
+    } else {
+      viewDate = key;
     }
+    if (quickAddTimer) {
+      clearTimeout(quickAddTimer);
+      quickAddTimer = null;
+      quickAddFood = null;
+    }
+    if (longPressTimer) {
+      clearTimeout(longPressTimer);
+      longPressTimer = null;
+    }
+    renderDiet();
+  }
+
+  function renderDiet() {
+    const isToday = viewDate === dateKey();
+    const intake = dayMacros(viewDate).kcal;
+    const refund = refundForDate(viewDate);
+    const target = (Number(state.target) || 0) + refund;
+    const metrics = computeMetrics(state.profile);
+    const macros = dayMacros(viewDate);
+    const macroRows = [
+      { row: '#macroRowProtein', value: '#dietProtein', goal: '#dietProteinGoal', bar: '#dietProteinBar', got: macros.protein, goalValue: metrics.protein },
+      { row: '#macroRowCarbs', value: '#dietCarbs', goal: '#dietCarbsGoal', bar: '#dietCarbsBar', got: macros.carbs, goalValue: metrics.carbs },
+      { row: '#macroRowFat', value: '#dietFat', goal: '#dietFatGoal', bar: '#dietFatBar', got: macros.fat, goalValue: metrics.fat }
+    ];
+    macroRows.forEach((item) => {
+      if (!$(item.row)) return;
+      $(item.value).textContent = formatGrams(item.got);
+      $(item.goal).textContent = item.goalValue ? String(item.goalValue) : '—';
+      $(item.bar).style.width = item.goalValue > 0
+        ? `${Math.min(100, (item.got / item.goalValue) * 100)}%`
+        : '0%';
+      $(item.row).classList.toggle('over', item.goalValue > 0 && item.got > item.goalValue);
+    });
     const remain = target - intake;
     const percent = target > 0 ? Math.min(100, (intake / target) * 100) : 0;
-    const meals = todayMeals();
+    const meals = mealsOnDate(viewDate);
 
     $('#dietIntake').textContent = formatNumber(intake);
     $('#dietTarget').textContent = formatNumber(target);
     const budgetNote = $('#dietBudgetNote');
     if (budgetNote) {
-      budgetNote.textContent = `今日预算 = 目标 ${formatNumber(Number(state.target) || 0)} + 运动回补 ${formatNumber(exerciseRefund())}（${refundPercent()}%）`;
+      budgetNote.textContent = isToday
+        ? `今日预算 = 目标 ${formatNumber(Number(state.target) || 0)} + 运动回补 ${formatNumber(refund)}（${refundPercent()}%）`
+        : `当日预算 = 目标 ${formatNumber(Number(state.target) || 0)} + 按当天运动回补计算 ${formatNumber(refund)}（${refundPercent()}%）`;
     }
     $('#dietPercent').textContent = `${Math.round(percent)}%`;
     $('#dietBar').style.width = `${percent}%`;
@@ -2715,10 +2920,26 @@ const saveGoal = async () => {
       pill.className = 'pill pill-red';
     }
 
+    // 日期导航状态：今天时隐藏补记栏、禁用「›」；历史日期显示补记中标记
+    const dietDateEl = $('#dietDate');
+    if (dietDateEl) dietDateEl.textContent = dayLabel(viewDate);
+    const nextDayBtn = $('#dietNextDay');
+    if (nextDayBtn) nextDayBtn.disabled = isToday;
+    const backfillBar = $('#dietBackfill');
+    if (backfillBar) backfillBar.hidden = isToday;
+    const datePickerEl = $('#dietDatePicker');
+    if (datePickerEl && datePickerEl.value !== viewDate) datePickerEl.value = viewDate;
+    const copyYesterdayBtnEl = $('#copyYesterdayBtn');
+    if (copyYesterdayBtnEl) {
+      copyYesterdayBtnEl.classList.toggle('is-disabled', !isToday);
+      copyYesterdayBtnEl.setAttribute('aria-disabled', String(!isToday));
+    }
+
     const list = $('#mealList');
     list.innerHTML = MEAL_TYPES.map((type) => {
       const items = meals.filter((meal) => inferMealType(meal) === type.key);
       const kcal = items.reduce((sum, meal) => sum + (Number(meal.kcal) || 0), 0);
+      const protein = items.reduce((sum, meal) => sum + (Number(meal.protein) || 0), 0);
       const itemHtml = items
         .map(
           (meal) => `
@@ -2737,68 +2958,378 @@ const saveGoal = async () => {
       return `
       <section class="meal-group">
         <div class="meal-group-head">
-          <span class="meal-group-name">${type.emoji} ${type.name}</span>
-          <small>${items.length ? `${items.length} 项 · ${formatNumber(kcal)} kcal` : '暂无记录'}</small>
+          <div class="meal-group-head-main">
+            <span class="meal-group-name">${type.emoji} ${type.name}</span>
+            <small>${items.length ? `${items.length} 项 · ${formatNumber(kcal)} kcal · 蛋白 ${formatGrams(protein)} g` : '暂无记录'}</small>
+          </div>
+          <button class="meal-copy-btn${isToday ? '' : ' is-disabled'}" type="button" data-copy-meal="${type.key}"${isToday ? '' : ' aria-disabled="true"'} aria-label="${isToday ? `复制最近一次${type.name}到今天` : `复制${type.name}（仅在查看今天时可用）`}">复制${type.name}</button>
         </div>
-        ${itemHtml ? `<ul class="meal-items">${itemHtml}</ul>` : `<p class="meal-group-empty">还没记${type.name}，从右边食物库点「+」</p>`}
+        ${itemHtml ? `<ul class="meal-items">${itemHtml}</ul>` : `<p class="meal-group-empty">还没记${type.name}，点右上「复制${type.name}」或从右边食物库点「+」</p>`}
       </section>`;
     }).join('');
   }
 
+  // foodUsage 兜底：形如 { 名字: { count, last } }，非法条目直接丢弃，计数封顶 999
+  function normalizeFoodUsage(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+    const usage = {};
+    Object.keys(value).forEach((name) => {
+      const entry = value[name];
+      if (!entry || typeof entry !== 'object') return;
+      const count = Number(entry.count);
+      if (!Number.isFinite(count) || count <= 0) return;
+      usage[name] = { count: Math.min(Math.round(count), 999), last: String(entry.last || '') };
+    });
+    return usage;
+  }
+
+  // 收藏名单兜底：只存食物名字符串数组，非字符串元素直接丢弃、去重保序、剔除空白项，
+  // 封顶 200 条防脏数据膨胀；食物改名/下架时由渲染层"找不到就不显示"，这里不按 FOODS 过滤
+  function normalizeFavoriteFoods(value) {
+    if (!Array.isArray(value)) return [];
+    const seen = new Set();
+    const list = [];
+    value.forEach((name) => {
+      if (typeof name !== 'string') return;
+      const key = name.trim();
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      list.push(key);
+    });
+    return list.slice(0, 200);
+  }
+
+  const QUICK_FILTERS = {
+    all: { label: '全部' },
+    often: { label: '常吃', empty: '多记几次，这里会出现你最常吃的食物' },
+    recent: { label: '最近', empty: '多记几次，这里会出现你最近添加的食物' },
+    favorite: { label: '收藏', empty: '点食物卡右上角的星标，把常吃的固定在这里' }
+  };
+  const QUICK_LIMIT = 8;
+
+  // 每次添加食物库里的食物时记一次使用；计数封顶 999，撤销不回滚（记过就算）
+  function recordFoodUsage(name) {
+    if (!FOODS.some((food) => food.name === name)) return;
+    state.foodUsage = normalizeFoodUsage(state.foodUsage);
+    const entry = state.foodUsage[name] || { count: 0 };
+    state.foodUsage[name] = {
+      count: Math.min(Number(entry.count) || 0, 998) + 1,
+      last: new Date().toISOString()
+    };
+  }
+
+  // 切换食物收藏：只存名字不存整条对象；示例模式下与记录一样拦截写入
+  function toggleFavoriteFood(name) {
+    if (guardDemoWrite()) return;
+    if (!FOODS.some((food) => food.name === name)) return;
+    state.favoriteFoods = normalizeFavoriteFoods(state.favoriteFoods);
+    const index = state.favoriteFoods.indexOf(name);
+    if (index >= 0) {
+      state.favoriteFoods.splice(index, 1);
+      showToast(`已取消收藏 ${name}`);
+    } else {
+      state.favoriteFoods.push(name);
+      showToast(`已收藏 ${name}`);
+    }
+    saveState();
+    renderFoodGrid();
+  }
+
+  // 快捷分组的候选集：先取分组（常吃按次数、最近按时间，各取前 8；
+  // 收藏按收藏时间倒序且不截断），再由 renderFoodGrid 套搜索与分类 chip 过滤，三者取交集
+  function foodQuickCandidates() {
+    if (quickFilter === 'favorite') {
+      // 数组顺序即收藏顺序，倒序后最新收藏排最前；食物下架/改名时"找不到就不显示"
+      return normalizeFavoriteFoods(state.favoriteFoods)
+        .slice()
+        .reverse()
+        .map((name) => FOODS.find((food) => food.name === name))
+        .filter(Boolean);
+    }
+    if (quickFilter !== 'often' && quickFilter !== 'recent') return FOODS;
+    const usage = normalizeFoodUsage(state.foodUsage);
+    const used = FOODS.filter((food) => usage[food.name] && usage[food.name].count > 0);
+    const byLastDesc = (a, b) => String(usage[b.name].last || '').localeCompare(String(usage[a.name].last || ''));
+    if (quickFilter === 'recent') {
+      return used.sort(byLastDesc).slice(0, QUICK_LIMIT);
+    }
+    return used
+      .sort((a, b) => (usage[b.name].count - usage[a.name].count) || byLastDesc(a, b))
+      .slice(0, QUICK_LIMIT);
+  }
+
   function renderFoodGrid() {
     const term = searchTerm.trim().toLowerCase();
-    const items = FOODS.filter((food) => {
+    const candidates = foodQuickCandidates();
+    const items = candidates.filter((food) => {
       const matchFilter = activeFilter === 'all' || food.tag === activeFilter;
-      const matchSearch = !term || food.name.toLowerCase().includes(term);
+      const matchSearch = !term || food.name.toLowerCase().includes(term)
+        || String(food.alias || '').toLowerCase().includes(term);
       return matchFilter && matchSearch;
     });
 
     const grid = $('#foodGrid');
     if (!items.length) {
-      grid.innerHTML = '<p class="food-empty">没有找到相关食物，试试下面的自定义添加。</p>';
+      // 分组本身没有数据（如新用户看「常吃」）给引导；有数据但被搜索/分类过滤光沿用原提示
+      const emptyText = candidates.length
+        ? '没有找到相关食物，试试下面的自定义添加。'
+        : QUICK_FILTERS[quickFilter].empty;
+      grid.innerHTML = `<p class="food-empty">${escapeHtml(emptyText)}</p>`;
       return;
     }
 
+    const favSet = new Set(normalizeFavoriteFoods(state.favoriteFoods));
     grid.innerHTML = items
-      .map(
-        (food) => `
+      .map((food) => {
+        const isFav = favSet.has(food.name);
+        return `
         <div class="food-item">
           <span class="food-emoji">${food.emoji}</span>
           <div class="food-info">
             <strong>${food.name}</strong>
             <small>${food.portion} · ${food.kcal} kcal</small>
           </div>
+          <button class="food-fav${isFav ? ' active' : ''}" type="button" data-name="${food.name}"
+            aria-pressed="${isFav}" aria-label="${isFav ? '取消收藏' : '收藏'} ${food.name}">${isFav ? '★' : '☆'}</button>
           <button class="food-add" type="button" data-name="${food.name}"
             aria-label="添加 ${food.name}">+</button>
-        </div>`
-      )
+        </div>`;
+      })
       .join('');
   }
 
-  function addMeal(item) {
-    if (guardDemoWrite()) return;
-    const key = dateKey();
+  /* 份量面板：份数快捷档位 */
+  const PORTION_PRESETS = [0.5, 1, 1.5, 2];
+  let quickAddTimer = null;
+  let quickAddFood = null;
+  let longPressTimer = null;
+
+  // 从基准份量文案解析克数（'100g' / '150g' / '250ml' / '30克'），无克数语义返回 null
+  function parsePortionGrams(portion) {
+    const match = /^(\d+(?:\.\d+)?)(g|ml|克|毫升)$/i.exec(String(portion || '').trim());
+    if (!match) return null;
+    const value = Number(match[1]);
+    return value > 0 ? value : null;
+  }
+
+  function formatMultiplier(value) {
+    return String(Math.round(Number(value) * 100) / 100);
+  }
+
+  // 份数换算的单一真相源：热量取整、宏量保留 1 位小数；面板预览与写入值都从这里出
+  function scaleNutrition(base, multiplier) {
+    return {
+      kcal: Math.round((Number(base.kcal) || 0) * multiplier),
+      protein: Math.round((Number(base.protein) || 0) * multiplier * 10) / 10,
+      carbs: Math.round((Number(base.carbs) || 0) * multiplier * 10) / 10,
+      fat: Math.round((Number(base.fat) || 0) * multiplier * 10) / 10
+    };
+  }
+
+  function formatPortionText(multiplier, basePortion, baseGrams) {
+    const grams = Number.isFinite(baseGrams) && baseGrams > 0;
+    const head = `${formatMultiplier(multiplier)} 份`;
+    return grams ? `${head} · ${Math.round(multiplier * baseGrams)}g` : head;
+  }
+
+  function openPortionPanel(food) {
+    const baseGrams = parsePortionGrams(food.portion);
+    const hasGrams = baseGrams > 0;
+    return new Promise((resolve) => {
+      const overlay = document.createElement('div');
+      overlay.className = 'confirm-overlay portion-overlay';
+      overlay.innerHTML = `
+        <div class="confirm-dialog portion-dialog" role="dialog" aria-modal="true"
+          aria-label="调整${escapeHtml(food.name)}的份量">
+          <div class="portion-head">
+            <span class="portion-emoji" aria-hidden="true">${food.emoji}</span>
+            <div class="portion-title">
+              <strong>${escapeHtml(food.name)}</strong>
+              <small>每份 ${escapeHtml(food.portion)} · ${formatNumber(food.kcal)} kcal</small>
+            </div>
+          </div>
+          <div class="portion-chips" role="group" aria-label="选择份数">
+            ${PORTION_PRESETS.map((value) => `
+              <button class="portion-chip" type="button"
+                data-multiplier="${value}">${formatMultiplier(value)} 份</button>
+            `).join('')}
+          </div>
+          ${hasGrams ? `
+          <label class="portion-grams">
+            <span>克数</span>
+            <input type="number" min="1" max="3000" step="1" inputmode="numeric"
+              value="${Math.round(baseGrams)}" data-portion-grams aria-label="按克数调整，自动换算份数">
+            <small>改克数自动换算份数</small>
+          </label>` : ''}
+          <p class="portion-preview" data-portion-preview aria-live="polite"></p>
+          <div class="confirm-actions">
+            <button class="btn btn-ghost" type="button" data-portion-cancel>取消</button>
+            <button class="btn btn-primary" type="button" data-portion-ok>添加</button>
+          </div>
+        </div>`;
+      document.body.appendChild(overlay);
+      document.body.classList.add('modal-open');
+
+      const gramsInput = overlay.querySelector('[data-portion-grams]');
+      const preview = overlay.querySelector('[data-portion-preview]');
+      const okButton = overlay.querySelector('[data-portion-ok]');
+      let multiplier = 1;
+      let settled = false;
+
+      const syncPreview = () => {
+        const scaled = scaleNutrition(food, multiplier);
+        preview.textContent =
+          `${scaled.kcal} kcal · 蛋白 ${scaled.protein} g · 碳水 ${scaled.carbs} g · 脂肪 ${scaled.fat} g`;
+      };
+      const syncChips = () => {
+        overlay.querySelectorAll('.portion-chip').forEach((chip) => {
+          chip.classList.toggle('active', Math.abs(Number(chip.dataset.multiplier) - multiplier) < 0.001);
+        });
+      };
+      const syncGrams = () => {
+        if (gramsInput && document.activeElement !== gramsInput) {
+          gramsInput.value = Math.round(multiplier * baseGrams);
+        }
+      };
+
+      const finish = (value) => {
+        if (settled) return;
+        settled = true;
+        overlay.classList.remove('show');
+        document.removeEventListener('keydown', onKeyDown);
+        setTimeout(() => {
+          overlay.remove();
+          document.body.classList.remove('modal-open');
+        }, 180);
+        resolve(value);
+      };
+      const onKeyDown = (event) => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          finish(null);
+        }
+        if (event.key === 'Tab') {
+          const focusables = overlay.querySelectorAll('button, input');
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      };
+
+      overlay.querySelectorAll('.portion-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          multiplier = Number(chip.dataset.multiplier) || 1;
+          syncChips();
+          syncGrams();
+          syncPreview();
+          okButton.disabled = false;
+        });
+      });
+      if (gramsInput) {
+        gramsInput.addEventListener('input', () => {
+          const grams = Number(gramsInput.value);
+          if (!Number.isFinite(grams) || grams < 1 || grams > 3000) {
+            okButton.disabled = true;
+            return;
+          }
+          multiplier = grams / baseGrams;
+          syncChips();
+          syncPreview();
+          okButton.disabled = false;
+        });
+      }
+      overlay.querySelector('[data-portion-cancel]').addEventListener('click', () => finish(null));
+      okButton.addEventListener('click', () => {
+        finish({
+          multiplier,
+          portionText: formatPortionText(multiplier, food.portion, baseGrams)
+        });
+      });
+      overlay.addEventListener('click', (event) => {
+        if (event.target === overlay) finish(null);
+      });
+      document.addEventListener('keydown', onKeyDown);
+
+      requestAnimationFrame(() => {
+        overlay.classList.add('show');
+        syncChips();
+        syncPreview();
+        const cancel = overlay.querySelector('[data-portion-cancel]');
+        if (cancel) cancel.focus();
+      });
+    });
+  }
+
+  // 高频路径：双击或长按「+」直接加 1 份，不弹面板
+  function addQuickMeal(food) {
+    addMeal(food, {
+      multiplier: 1,
+      portionText: formatPortionText(1, food.portion, parsePortionGrams(food.portion))
+    });
+  }
+
+  function addMeal(item, options = {}) {
+    if (guardDemoWrite()) return null;
+    // 写入当前查看的日期：今天正常记，历史日期即为补记
+    const key = viewDate;
     const list = Array.isArray(state.meals[key]) ? state.meals[key] : [];
     const type = MEAL_TYPES.find((mealType) => mealType.key === selectedMealType) || MEAL_TYPES[0];
     const now = new Date();
+    const base = {
+      kcal: Number(item.kcal) || 0,
+      protein: Number(item.protein) || 0,
+      carbs: Number(item.carbs) || 0,
+      fat: Number(item.fat) || 0
+    };
+    const multiplier = Number(options.multiplier);
+    const hasMultiplier = Number.isFinite(multiplier) && multiplier > 0;
+    const scaled = hasMultiplier ? scaleNutrition(base, multiplier) : {
+      kcal: Math.round(base.kcal),
+      protein: Math.round(base.protein * 10) / 10,
+      carbs: Math.round(base.carbs * 10) / 10,
+      fat: Math.round(base.fat * 10) / 10
+    };
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     list.push({
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      id,
       name: item.name,
       emoji: item.emoji,
-      kcal: Math.round(item.kcal),
-      portion: item.portion,
-      protein: Number(FOOD_PROTEIN[item.name]) || 0,
+      ...(hasMultiplier ? {
+        baseKcal: base.kcal,
+        baseProtein: base.protein,
+        baseCarbs: base.carbs,
+        baseFat: base.fat,
+        multiplier
+      } : {}),
+      kcal: scaled.kcal,
+      protein: scaled.protein,
+      carbs: scaled.carbs,
+      fat: scaled.fat,
+      portion: options.portionText || item.portion || '1 份',
       mealType: type.key,
       time: `${pad(now.getHours())}:${pad(now.getMinutes())}`
     });
     state.meals[key] = list;
+    recordFoodUsage(item.name);
     saveState();
     renderDiet();
-    showToast(`已添加到${type.name}「${item.name}」`);
+    const dayPrefix = key === dateKey() ? '' : `${shortDateLabel(key)} `;
+    showToast(`已添加到${dayPrefix}${type.name}「${item.name}」`, {
+      actionText: '撤销',
+      onAction: () => undoMeal(key, id)
+    });
+    return id;
   }
 
   function removeMeal(id) {
-    const key = dateKey();
+    // 删除的也是当前查看日期的记录，不是固定删今天
+    const key = viewDate;
     const list = Array.isArray(state.meals[key]) ? state.meals[key] : [];
     state.meals[key] = list.filter((meal) => meal.id !== id);
     saveState();
@@ -2806,8 +3337,145 @@ const saveGoal = async () => {
     showToast('已删除该记录');
   }
 
+  // 撤销刚添加的一条记录：用 addMeal 时记住的日期键，跨日也只删那一条
+  function undoMeal(key, id) {
+    const list = Array.isArray(state.meals[key]) ? state.meals[key] : [];
+    const next = list.filter((meal) => meal.id !== id);
+    if (next.length === list.length) return;
+    state.meals[key] = next;
+    saveState();
+    renderDiet();
+    showToast('已撤销这条记录');
+  }
+
+  function mealsOnDate(key) {
+    const list = state.meals[key];
+    return Array.isArray(list) ? list.filter(Boolean) : [];
+  }
+
+  function shortDateLabel(key) {
+    const date = parseDateKey(key);
+    return `${date.getMonth() + 1}月${date.getDate()}日`;
+  }
+
+  // 批量复制：把 sourceKey 那天的记录（mealTypeKey 非空时只复制该餐次）追加到今天，返回写入的 id 数组。
+  // 只保留既有字段并生成新 id / time；缺 carbs/fat 的旧记录按 0 复制，不产生 NaN。
+  // 批量复用不写 foodUsage——不算"用户主动选了某个食物"，避免污染常吃排序。
+  function copyMealsFrom(sourceKey, mealTypeKey = null) {
+    if (guardDemoWrite()) return null;
+    const source = mealsOnDate(sourceKey).filter((meal) => {
+      return !mealTypeKey || inferMealType(meal) === mealTypeKey;
+    });
+    if (!source.length) return [];
+    const key = dateKey();
+    const list = Array.isArray(state.meals[key]) ? state.meals[key] : [];
+    const now = new Date();
+    const time = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    const ids = [];
+    source.forEach((meal) => {
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      ids.push(id);
+      list.push({
+        id,
+        name: meal.name,
+        emoji: meal.emoji,
+        kcal: Math.round(Number(meal.kcal) || 0),
+        protein: Math.round((Number(meal.protein) || 0) * 10) / 10,
+        carbs: Math.round((Number(meal.carbs) || 0) * 10) / 10,
+        fat: Math.round((Number(meal.fat) || 0) * 10) / 10,
+        portion: meal.portion || '1 份',
+        mealType: mealTypeKey || inferMealType(meal),
+        time
+      });
+    });
+    state.meals[key] = list;
+    saveState();
+    renderDiet();
+    return ids;
+  }
+
+  // 撤销本次复制：按复制时记录的 id 数组一次整批删除，不逐条撤
+  function undoCopiedMeals(key, ids) {
+    if (!Array.isArray(ids) || !ids.length) return;
+    const idSet = new Set(ids);
+    const list = Array.isArray(state.meals[key]) ? state.meals[key] : [];
+    const next = list.filter((meal) => !idSet.has(meal.id));
+    if (next.length === list.length) return;
+    state.meals[key] = next;
+    saveState();
+    renderDiet();
+    showToast('已撤销本次复制');
+  }
+
+  async function copyYesterdayMeals() {
+    if (guardDemoWrite()) return;
+    // 复制类操作固定写今天；正在看历史日期时提示不可用
+    if (viewDate !== dateKey()) {
+      showToast('复制仅在查看今天时可用');
+      return;
+    }
+    const yesterday = dateKey(addDays(new Date(), -1));
+    const items = mealsOnDate(yesterday);
+    if (!items.length) {
+      showToast('昨天没有记录可复制');
+      return;
+    }
+    const kcal = items.reduce((sum, meal) => sum + (Number(meal.kcal) || 0), 0);
+    const confirmed = await showConfirmDialog({
+      title: '复制昨天的饮食？',
+      message: `昨天有 ${items.length} 条记录，合计 ${formatNumber(kcal)} kcal，将全部复制到今天（追加，不覆盖）。`,
+      confirmText: '复制'
+    });
+    if (!confirmed) return;
+    const ids = copyMealsFrom(yesterday);
+    if (!ids || !ids.length) return;
+    showToast(`已复制 ${ids.length} 条记录到今天`, {
+      actionText: '撤销',
+      onAction: () => undoCopiedMeals(dateKey(), ids)
+    });
+  }
+
+  // 「复制这一餐」：从昨天开始倒序找最近一次有该餐次记录的日子，最多回看 7 天
+  async function copyMealType(typeKey) {
+    const type = MEAL_TYPES.find((item) => item.key === typeKey);
+    if (!type) return;
+    if (guardDemoWrite()) return;
+    // 复制类操作固定写今天；正在看历史日期时提示不可用
+    if (viewDate !== dateKey()) {
+      showToast('复制仅在查看今天时可用');
+      return;
+    }
+    let source = null;
+    for (let i = 1; i <= 7; i += 1) {
+      const key = dateKey(addDays(new Date(), -i));
+      const items = mealsOnDate(key).filter((meal) => inferMealType(meal) === typeKey);
+      if (items.length) {
+        source = { key, items };
+        break;
+      }
+    }
+    if (!source) {
+      showToast(`最近 7 天没有${type.name}记录可复制`);
+      return;
+    }
+    const kcal = source.items.reduce((sum, meal) => sum + (Number(meal.kcal) || 0), 0);
+    const confirmed = await showConfirmDialog({
+      title: `复制${shortDateLabel(source.key)}的${type.name}？`,
+      message: `${shortDateLabel(source.key)}的${type.name}有 ${source.items.length} 条记录，合计 ${formatNumber(kcal)} kcal，将复制到今天${type.name}（追加，不覆盖）。`,
+      confirmText: '复制'
+    });
+    if (!confirmed) return;
+    const ids = copyMealsFrom(source.key, typeKey);
+    if (!ids || !ids.length) return;
+    showToast(`已复制 ${ids.length} 条${type.name}记录到今天`, {
+      actionText: '撤销',
+      onAction: () => undoCopiedMeals(dateKey(), ids)
+    });
+  }
+
   function initDietPage() {
-    $('#dietDate').textContent = todayLabel();
+    // 支持 diet.html?date=YYYY-MM-DD 直接定位到该日；未带参数默认今天
+    viewDate = normalizeViewDate(new URLSearchParams(window.location.search).get('date'));
     selectedMealType = currentMealType();
     $$('#mealTabs .chip').forEach((chip) => {
       chip.classList.toggle('active', chip.dataset.meal === selectedMealType);
@@ -2844,19 +3512,135 @@ const saveGoal = async () => {
       renderFoodGrid();
     });
 
-    $('#foodGrid').addEventListener('click', (event) => {
+    // 快捷筛选（全部 / 常吃 / 最近）：只切分组，不清空正在输入的搜索词
+    $('#quickChips').addEventListener('click', (event) => {
+      const chip = event.target.closest('.chip');
+      if (!chip || !QUICK_FILTERS[chip.dataset.quick]) return;
+      quickFilter = chip.dataset.quick;
+      $$('#quickChips .chip').forEach((item) => {
+        item.classList.toggle('active', item === chip);
+      });
+      renderFoodGrid();
+    });
+
+    const foodGrid = $('#foodGrid');
+    // 单击弹份量面板；240ms 内再次点击同一食物视为双击，直接加 1 份不弹面板
+    foodGrid.addEventListener('click', (event) => {
+      // 星标只切换收藏状态，不能触发添加食物
+      const favButton = event.target.closest('.food-fav');
+      if (favButton) {
+        toggleFavoriteFood(favButton.dataset.name);
+        return;
+      }
       const button = event.target.closest('.food-add');
       if (!button) return;
       const food = FOODS.find((item) => item.name === button.dataset.name);
       if (!food) return;
-      addMeal(food);
+      if (button.dataset.longPress === '1') {
+        delete button.dataset.longPress;
+        return;
+      }
+      if (quickAddTimer && quickAddFood === food) {
+        clearTimeout(quickAddTimer);
+        quickAddTimer = null;
+        quickAddFood = null;
+        addQuickMeal(food);
+        return;
+      }
+      if (quickAddTimer) {
+        clearTimeout(quickAddTimer);
+        quickAddTimer = null;
+      }
+      quickAddFood = food;
+      quickAddTimer = setTimeout(() => {
+        const target = quickAddFood;
+        quickAddTimer = null;
+        quickAddFood = null;
+        if (!target) return;
+        openPortionPanel(target).then((result) => {
+          if (!result) return;
+          addMeal(target, result);
+        });
+      }, 240);
+    });
+    // 长按（按住 500ms 不松手）直接加 1 份；防止移动端长按弹出系统菜单
+    foodGrid.addEventListener('pointerdown', (event) => {
+      const button = event.target.closest('.food-add');
+      if (!button) return;
+      const food = FOODS.find((item) => item.name === button.dataset.name);
+      if (!food) return;
+      clearTimeout(longPressTimer);
+      longPressTimer = setTimeout(() => {
+        longPressTimer = null;
+        if (quickAddTimer) {
+          clearTimeout(quickAddTimer);
+          quickAddTimer = null;
+          quickAddFood = null;
+        }
+        button.dataset.longPress = '1';
+        addQuickMeal(food);
+      }, 500);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((type) => {
+      foodGrid.addEventListener(type, () => {
+        if (longPressTimer) {
+          clearTimeout(longPressTimer);
+          longPressTimer = null;
+        }
+      });
+    });
+    foodGrid.addEventListener('contextmenu', (event) => {
+      if (event.target.closest('.food-add')) event.preventDefault();
     });
 
-    $('#mealList').addEventListener('click', (event) => {
+    $('#mealList').addEventListener('click', async (event) => {
+      // 餐次标题的「复制」按钮：只复制该餐次，stopPropagation 避免触发其他行内交互
+      const copyButton = event.target.closest('.meal-copy-btn');
+      if (copyButton) {
+        event.stopPropagation();
+        await copyMealType(copyButton.dataset.copyMeal);
+        return;
+      }
       const button = event.target.closest('.meal-remove');
       if (!button) return;
       removeMeal(button.dataset.id);
     });
+
+    const copyYesterdayBtn = $('#copyYesterdayBtn');
+    if (copyYesterdayBtn) copyYesterdayBtn.addEventListener('click', copyYesterdayMeals);
+
+    // 日期切换：‹ 前一天 / › 后一天（今天时禁用）/ 点日期文字弹原生日期选择器 / 回到今天
+    const prevDayBtn = $('#dietPrevDay');
+    if (prevDayBtn) {
+      prevDayBtn.addEventListener('click', () => {
+        setViewDate(dateKey(addDays(parseDateKey(viewDate), -1)));
+      });
+    }
+    const nextDayBtn = $('#dietNextDay');
+    if (nextDayBtn) {
+      nextDayBtn.addEventListener('click', () => {
+        setViewDate(dateKey(addDays(parseDateKey(viewDate), 1)));
+      });
+    }
+    const backToTodayBtn = $('#dietBackToToday');
+    if (backToTodayBtn) backToTodayBtn.addEventListener('click', () => setViewDate(dateKey()));
+    const dateNavBtn = $('#dietDateBtn');
+    const datePicker = $('#dietDatePicker');
+    if (dateNavBtn && datePicker) {
+      datePicker.max = dateKey();
+      dateNavBtn.addEventListener('click', () => {
+        try {
+          if (typeof datePicker.showPicker === 'function') datePicker.showPicker();
+          else datePicker.focus();
+        } catch (error) {
+          datePicker.focus();
+        }
+      });
+      datePicker.addEventListener('change', () => {
+        if (!datePicker.value) return;
+        setViewDate(normalizeViewDate(datePicker.value));
+      });
+    }
 
     const addCustom = () => {
       const name = $('#customName').value.trim();
@@ -5994,6 +6778,13 @@ const saveGoal = async () => {
       preview.textContent = '目标体重需低于当前体重';
       return;
     }
+    // 缺口被安全下限压缩：如实展示实际缺口与周减重，不再提示「换节奏」这种走不通的出路。
+    if (metrics.floorCapped) {
+      const gap = Math.max(0, metrics.tdee - metrics.target);
+      preview.textContent = `目标热量 ${formatNumber(metrics.target)} kcal，`
+        + `按安全下限实际每日缺口 ${formatNumber(gap)} kcal，预计每周 −${metrics.weeklyLoss.toFixed(2)} kg`;
+      return;
+    }
     if (metrics.weeklyLoss <= 0.01) {
       preview.textContent = '当前热量缺口不足，建议选择更积极的节奏';
       return;
@@ -6035,6 +6826,15 @@ const saveGoal = async () => {
     const goal = profile.goalType === 'maintain' ? profile.weight : Number(setupDraft.goalWeight);
     const safety = goalSafety(profile, goal);
     const risks = safety.warnings.length ? buildGoalRisks(profile, goal, safety) : [];
+    if (safety.floorAboveTdee) {
+      risks.push({
+        type: 'floor',
+        label: '安全下限',
+        text: `按安全下限每日需摄入 ${formatNumber(metrics.floor)} kcal，已高于你的每日总消耗 `
+          + `${formatNumber(metrics.tdee)} kcal（处于维持/盈余）。保存时需确认「按安全下限设定」，`
+          + '建议先考虑提高日常活动量，或返回改选维持体重。'
+      });
+    }
     const bar = $('#setupRiskBar');
     if (bar) {
       bar.hidden = !risks.length;
@@ -6086,6 +6886,17 @@ const saveGoal = async () => {
     if (safety.errors.length) {
       showSetupError(safety.errors[0]);
       return;
+    }
+    if (safety.floorAboveTdee) {
+      const proceed = await showConfirmDialog({
+        title: '安全下限高于每日总消耗',
+        message: `按安全下限每日需摄入 ${formatNumber(safety.metrics.floor)} kcal，`
+          + `已高于你的每日总消耗 ${formatNumber(safety.metrics.tdee)} kcal（处于维持/盈余）。`
+          + '建议提高日常活动量，或返回选择维持体重。',
+        confirmText: '按安全下限设定',
+        cancelText: '返回修改'
+      });
+      if (!proceed) return;
     }
     let finalGoal = profile.goalType === 'maintain' ? profile.weight : Number(setupDraft.goalWeight);
     let riskConfirmed = false;
@@ -8958,11 +9769,12 @@ ${labels}
     for (let day = 1; day <= days; day += 1) {
       const key = dateKey(new Date(year, month, day));
       const flags = calendarFlagsFor(key);
+      const isFuture = key > today;
       if (flags.complete === 4) completeDays += 1;
       if (flags.complete > 0) activeDays += 1;
       cells += `
-        <button class="calendar-day${key === today ? ' today' : ''}${key === calendarSelectedDate ? ' selected' : ''}${flags.complete === 4 ? ' complete' : ''}"
-          type="button" data-cal-date="${key}" aria-label="${key}，${flags.complete}/4 项记录">
+        <button class="calendar-day${key === today ? ' today' : ''}${key === calendarSelectedDate ? ' selected' : ''}${flags.complete === 4 ? ' complete' : ''}${isFuture ? ' future' : ''}"
+          type="button" data-cal-date="${key}" aria-label="${key}，${isFuture ? '未来日期，不可补记' : `${flags.complete}/4 项记录`}"${isFuture ? ' disabled aria-disabled="true"' : ''}>
           <span class="calendar-day-number">${day}</span>
           <span class="calendar-dots">
             <i class="dot-meal${flags.meal ? ' on' : ''}" title="吃"></i>
@@ -8996,7 +9808,123 @@ ${labels}
       <span class="${flags.training ? 'on' : ''}">练<small>${flags.training ? '已记录' : '未记录'}</small></span>
       <span class="${flags.weight ? 'on' : ''}">称<small>${flags.weight ? '已记录' : '未记录'}</small></span>
       <span class="${flags.water ? 'on' : ''}">水<small>${flags.cups} 杯</small></span>`;
+    renderCalendarRecords();
     renderCalendarForm();
+  }
+
+  function renderCalendarRecords() {
+    const wrap = $('#calendarDayRecords');
+    if (!wrap) return;
+    const key = calendarSelectedDate;
+    const meals = Array.isArray(state.meals[key]) ? state.meals[key] : [];
+    const exercises = Array.isArray(state.exercises[key]) ? state.exercises[key] : [];
+    const weights = state.weights.filter((item) => item && item.date === key);
+    const cups = Array.isArray(state.water[key]) ? state.water[key].filter(Boolean).length : 0;
+    const hasWorkout = Boolean(
+      (state.workouts[key] && Object.values(state.workouts[key]).some(Boolean))
+      || (state.sessions && state.sessions[key] && state.sessions[key].start)
+    );
+    const rows = [];
+    meals.forEach((meal) => {
+      const type = MEAL_TYPES.find((item) => item.key === inferMealType(meal)) || MEAL_TYPES[0];
+      rows.push(`
+        <li class="calendar-record">
+          <span class="calendar-record-main"><b>${type.emoji} ${type.name}</b> · ${escapeHtml(meal.name)}${meal.portion ? `（${escapeHtml(meal.portion)}）` : ''}</span>
+          <span class="calendar-record-kcal">${formatNumber(meal.kcal)} kcal</span>
+          <button class="calendar-record-remove" type="button" data-cal-delete="meal" data-cal-id="${escapeHtml(meal.id)}" aria-label="删除 ${escapeHtml(meal.name)}">×</button>
+        </li>`);
+    });
+    exercises.forEach((item) => {
+      rows.push(`
+        <li class="calendar-record">
+          <span class="calendar-record-main"><b>🏃 运动</b> · ${escapeHtml(item.name)} · ${formatNumber(item.minutes)} 分钟</span>
+          <span class="calendar-record-kcal">${formatNumber(item.kcal)} kcal</span>
+          <button class="calendar-record-remove" type="button" data-cal-delete="exercise" data-cal-id="${escapeHtml(item.id)}" aria-label="删除 ${escapeHtml(item.name)}">×</button>
+        </li>`);
+    });
+    weights.forEach((item) => {
+      rows.push(`
+        <li class="calendar-record">
+          <span class="calendar-record-main"><b>⚖️ 体重</b> · ${formatWeight(item.value)}</span>
+          <span class="calendar-record-kcal">当日记录</span>
+          <button class="calendar-record-remove" type="button" data-cal-delete="weight" aria-label="删除当日体重">×</button>
+        </li>`);
+    });
+    if (cups > 0) {
+      rows.push(`
+        <li class="calendar-record">
+          <span class="calendar-record-main"><b>💧 饮水</b> · ${cups} 杯</span>
+          <span class="calendar-record-kcal">${formatNumber(cups * waterSetting().cupMl)} ml</span>
+          <button class="calendar-record-remove" type="button" data-cal-delete="water" aria-label="撤销 1 杯水">−1</button>
+        </li>`);
+    }
+    if (hasWorkout) {
+      rows.push(`
+        <li class="calendar-record calendar-record-readonly">
+          <span class="calendar-record-main"><b>🏋️ 力量训练</b> · 请在运动与训练页管理</span>
+        </li>`);
+    }
+    wrap.innerHTML = rows.length
+      ? `<ul class="calendar-record-list">${rows.join('')}</ul>`
+      : '<p class="calendar-record-empty">当天还没有记录，用下方按钮补记。</p>';
+  }
+
+  function updateCalendarMealPreview() {
+    const foodSelect = $('#calFood');
+    const preview = $('#calMealPreview');
+    if (!foodSelect || !preview) return;
+    const isCustom = foodSelect.value === '__custom__';
+    const servingsRow = $('#calServingsRow');
+    const customRow = $('#calCustomRow');
+    if (servingsRow) servingsRow.hidden = isCustom;
+    if (customRow) customRow.hidden = !isCustom;
+    if (isCustom) {
+      const kcal = Number($('#calCustomKcal') ? $('#calCustomKcal').value : 0);
+      const protein = Number($('#calCustomProtein') ? $('#calCustomProtein').value : 0);
+      preview.textContent = kcal > 0
+        ? `约 ${formatNumber(kcal)} kcal${protein > 0 ? ` · 蛋白 ${Math.round(protein * 10) / 10} g` : ''}`
+        : '填写热量后显示';
+      return;
+    }
+    const food = FOODS.find((item) => item.name === foodSelect.value);
+    const servings = Number($('#calServings') ? $('#calServings').value : 1);
+    if (!food || !(servings > 0)) {
+      preview.textContent = '—';
+      return;
+    }
+    const kcal = Math.round(food.kcal * servings);
+    const protein = Math.round((food.protein || 0) * servings * 10) / 10;
+    preview.textContent = `约 ${formatNumber(kcal)} kcal · 蛋白 ${protein} g`;
+  }
+
+  function deleteCalendarRecord(type, id) {
+    const key = calendarSelectedDate;
+    if (guardDemoWrite()) return;
+    if (isDemoMode()) {
+      showToast('示例模式下不能修改记录，请先完成设置');
+      return;
+    }
+    if (key > dateKey()) return;
+    if (type === 'meal') {
+      state.meals[key] = (Array.isArray(state.meals[key]) ? state.meals[key] : [])
+        .filter((item) => item.id !== id);
+      refreshAfterCalendarWrite('已删除该饮食记录');
+    } else if (type === 'exercise') {
+      state.exercises[key] = (Array.isArray(state.exercises[key]) ? state.exercises[key] : [])
+        .filter((item) => item.id !== id);
+      refreshAfterCalendarWrite('已删除该运动记录');
+    } else if (type === 'weight') {
+      state.weights = state.weights.filter((item) => !(item && item.date === key));
+      syncProfileWeightFromRecords();
+      refreshAfterCalendarWrite('已删除当日体重');
+    } else if (type === 'water') {
+      const cups = Array.isArray(state.water[key]) ? [...state.water[key]] : [];
+      const index = cups.lastIndexOf(true);
+      if (index < 0) return;
+      cups[index] = false;
+      state.water[key] = cups;
+      refreshAfterCalendarWrite('已撤销 1 杯水');
+    }
   }
 
   function renderCalendarForm() {
@@ -9013,10 +9941,29 @@ ${labels}
           <div class="field"><label for="calMealType">餐次</label>
             <select id="calMealType">${MEAL_TYPES.map((type) => `<option value="${type.key}">${type.emoji} ${type.name}</option>`).join('')}</select></div>
           <div class="field"><label for="calFood">食物</label>
-            <select id="calFood">${FOODS.map((food) => `<option value="${food.name}">${food.name} · ${food.kcal} kcal</option>`).join('')}</select></div>
+            <select id="calFood">${FOODS.map((food) => `<option value="${food.name}">${food.name} · ${food.kcal} kcal</option>`).join('')}<option value="__custom__">✏️ 自定义食物（直接填热量）</option></select></div>
+        </div>
+        <div class="calendar-form-grid" id="calServingsRow">
+          <div class="field"><label for="calServings">份量（份）</label>
+            <div class="calendar-servings">
+              <input id="calServings" type="number" min="0.25" max="10" step="0.25" value="1" inputmode="decimal">
+              <button class="calendar-servings-btn" type="button" data-cal-servings="0.5">0.5</button>
+              <button class="calendar-servings-btn" type="button" data-cal-servings="1">1</button>
+              <button class="calendar-servings-btn" type="button" data-cal-servings="1.5">1.5</button>
+              <button class="calendar-servings-btn" type="button" data-cal-servings="2">2</button>
+            </div>
+          </div>
+          <div class="field"><label>合计</label><div class="calendar-meal-preview" id="calMealPreview">—</div></div>
+        </div>
+        <div class="calendar-form-grid" id="calCustomRow" hidden>
+          <div class="field"><label for="calCustomName">食物名称</label><input id="calCustomName" type="text" autocomplete="off" placeholder="如：牛肉面"></div>
+          <div class="field"><label for="calCustomPortion">份量描述（可选）</label><input id="calCustomPortion" type="text" autocomplete="off" placeholder="如：1 碗"></div>
+          <div class="field"><label for="calCustomKcal">热量（kcal）</label><input id="calCustomKcal" type="number" min="1" max="2000" inputmode="numeric" placeholder="500"></div>
+          <div class="field"><label for="calCustomProtein">蛋白质（g，可选）</label><input id="calCustomProtein" type="number" min="0" max="200" step="0.1" inputmode="decimal" placeholder="20"></div>
         </div>
         <button class="btn btn-primary btn-sm" type="button" data-cal-submit="meal">加入当天饮食</button>`;
       if (calendarSelectedDate === dateKey()) $('#calMealType').value = currentMealType();
+      updateCalendarMealPreview();
     } else if (calendarFormType === 'exercise') {
       form.innerHTML = `
         <div class="calendar-form-grid">
@@ -9046,25 +9993,66 @@ ${labels}
 
   function writeCalendarRecord(type) {
     const key = calendarSelectedDate;
+    if (guardDemoWrite()) return;
+    if (isDemoMode()) {
+      showToast('示例模式下不能补记，请先完成设置');
+      return;
+    }
     if (key > dateKey()) {
       showToast('不能给未来日期补记');
       return;
     }
     if (type === 'meal') {
-      const food = FOODS.find((item) => item.name === $('#calFood').value);
-      if (!food) return;
+      const isCustom = $('#calFood').value === '__custom__';
+      let name;
+      let emoji;
+      let kcal;
+      let portion;
+      let protein;
+      if (isCustom) {
+        name = $('#calCustomName').value.trim();
+        emoji = '🍽️';
+        kcal = Math.round(Number($('#calCustomKcal').value));
+        portion = $('#calCustomPortion').value.trim() || '1 份';
+        protein = Math.round((Number($('#calCustomProtein').value) || 0) * 10) / 10;
+        if (!name) {
+          showToast('请输入食物名称');
+          return;
+        }
+        if (!Number.isFinite(kcal) || kcal < 1 || kcal > 2000) {
+          showToast('请输入 1 - 2000 kcal 之间的热量');
+          return;
+        }
+        if (!(protein >= 0 && protein <= 200)) {
+          showToast('蛋白质请输入 0 - 200 g');
+          return;
+        }
+      } else {
+        const food = FOODS.find((item) => item.name === $('#calFood').value);
+        const servings = Number($('#calServings').value);
+        if (!food) return;
+        if (!Number.isFinite(servings) || servings < 0.25 || servings > 10) {
+          showToast('份量请输入 0.25 - 10 份');
+          return;
+        }
+        name = food.name;
+        emoji = food.emoji;
+        kcal = Math.round(food.kcal * servings);
+        portion = servings === 1 ? food.portion : `${servings} × ${food.portion}`;
+        protein = Math.round((food.protein || 0) * servings * 10) / 10;
+      }
       state.meals[key] = Array.isArray(state.meals[key]) ? state.meals[key] : [];
       state.meals[key].push({
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        name: food.name,
-        emoji: food.emoji,
-        kcal: Math.round(food.kcal),
-        portion: food.portion,
-        protein: Number(FOOD_PROTEIN[food.name]) || 0,
+        name,
+        emoji,
+        kcal,
+        portion,
+        protein,
         mealType: $('#calMealType').value,
         time: currentClock()
       });
-      refreshAfterCalendarWrite(`已补记${food.name}`);
+      refreshAfterCalendarWrite(`已补记${name}`);
     } else if (type === 'exercise') {
       const exercise = EXERCISES.find((item) => item.name === $('#calExercise').value);
       const minutes = Math.round(Number($('#calMinutes').value));
@@ -9131,10 +10119,15 @@ ${labels}
     });
     $('#calendarGrid').addEventListener('click', (event) => {
       const button = event.target.closest('[data-cal-date]');
-      if (!button) return;
+      if (!button || button.disabled) return;
       calendarSelectedDate = button.dataset.calDate;
       calendarFormType = '';
       renderRecordCalendar();
+    });
+    $('#calendarDayRecords').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-cal-delete]');
+      if (!button) return;
+      deleteCalendarRecord(button.dataset.calDelete, button.dataset.calId || '');
     });
     $('.calendar-actions').addEventListener('click', (event) => {
       const button = event.target.closest('[data-cal-form]');
@@ -9143,8 +10136,25 @@ ${labels}
       renderCalendarForm();
     });
     $('#calendarForm').addEventListener('click', (event) => {
+      const servingsButton = event.target.closest('[data-cal-servings]');
+      if (servingsButton) {
+        const input = $('#calServings');
+        if (input) {
+          input.value = servingsButton.dataset.calServings;
+          updateCalendarMealPreview();
+        }
+        return;
+      }
       const button = event.target.closest('[data-cal-submit]');
       if (button) writeCalendarRecord(button.dataset.calSubmit);
+    });
+    $('#calendarForm').addEventListener('input', (event) => {
+      if (['calServings', 'calCustomKcal', 'calCustomProtein'].includes(event.target.id)) {
+        updateCalendarMealPreview();
+      }
+    });
+    $('#calendarForm').addEventListener('change', (event) => {
+      if (event.target.id === 'calFood') updateCalendarMealPreview();
     });
   }
 

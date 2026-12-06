@@ -1621,9 +1621,8 @@ select {
 
 .diet-macros {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
+  flex-direction: column;
+  gap: 9px;
   margin-top: 16px;
   padding: 12px 14px;
   border-radius: 12px;
@@ -1632,15 +1631,55 @@ select {
   color: var(--muted);
 }
 
-.diet-macros b {
-  color: var(--ink);
-  font-weight: 600;
+.macro-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-variant-numeric: tabular-nums;
 }
 
-.diet-macros-label {
-  color: var(--green);
+.macro-name {
+  width: 44px;
+  flex: none;
+}
+
+.macro-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: #f0f0f3;
+  overflow: hidden;
+}
+
+.macro-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #4cd964, #24954a);
+  transition: width 0.9s var(--ease-out), background 0.3s ease;
+}
+
+.macro-row.over .macro-fill {
+  background: linear-gradient(90deg, #ff9d86, #d9483b);
+}
+
+.macro-value {
+  flex: none;
+  white-space: nowrap;
+}
+
+.macro-value b {
+  color: var(--ink);
   font-weight: 600;
+}
+
+.macro-value i {
+  font-style: normal;
+}
+
+.macro-row.over .macro-value b {
+  color: #d9483b;
 }
 
 .meal-type-row {
@@ -1669,11 +1708,155 @@ select {
 
 .meal-group-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
+}
+
+.meal-group-head-main {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.meal-copy-btn {
+  flex: none;
+  background: none;
+  border: none;
+  padding: 4px 0 4px 4px;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.meal-copy-btn:hover {
+  opacity: 0.7;
+}
+
+.diet-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.copy-yesterday {
+  background: none;
+  border: none;
+  padding: 4px 0;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.copy-yesterday:hover {
+  opacity: 0.7;
+}
+
+/* 饮食页日期切换（T-008）：‹ / 日期文字 / › 一行排布，补记栏仅历史日期出现 */
+.diet-date-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 1px 0 1px -6px;
+}
+
+.date-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.date-nav-btn:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--green);
+}
+
+.date-nav-btn:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+.diet-date-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: none;
+  background: none;
+  padding: 2px 8px;
+  border-radius: 9px;
+  cursor: pointer;
+  color: var(--ink);
+  transition: background 0.2s ease;
+}
+
+.diet-date-title:hover {
+  background: var(--surface-2);
+}
+
+.diet-date-title svg {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+/* 原生日期选择器宿主：视觉隐藏但保留可交互性（display:none 会让 showPicker 报错） */
+.diet-date-picker {
+  position: fixed;
+  top: -100px;
+  left: -100px;
+  width: 1px;
+  height: 1px;
+  border: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.diet-backfill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.backfill-today {
+  border: none;
+  background: none;
+  padding: 2px 0;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.backfill-today:hover {
+  opacity: 0.7;
+}
+
+/* 查看历史日期时复制类按钮置灰（保留可点击以给出提示） */
+.copy-yesterday.is-disabled,
+.meal-copy-btn.is-disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .meal-group-name {
@@ -1921,6 +2104,33 @@ select {
   background: #fafafc;
   border: 1px solid transparent;
   transition: background 0.2s ease, border-color 0.2s ease;
+  position: relative;
+}
+
+/* 右上角收藏星标：小尺寸不挤压食物名；「+」按钮右侧留出走位空间 */
+.food-fav {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 14px;
+  line-height: 1;
+  color: #b9b9c2;
+  transition: color 0.15s ease, transform 0.15s var(--ease-out);
+}
+
+.food-fav:hover {
+  color: #df7d2e;
+  transform: scale(1.15);
+}
+
+.food-fav.active {
+  color: #df7d2e;
 }
 
 .food-item:hover {
@@ -1953,7 +2163,7 @@ select {
   color: var(--muted);
 }
 
-.food-add {
+.food-item .food-add {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1967,6 +2177,7 @@ select {
   font-weight: 500;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
   transition: background 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-out);
+  margin-right: 18px;
 }
 
 .food-add:hover {
@@ -2627,6 +2838,28 @@ select {
   flex-shrink: 0;
   border-radius: 50%;
   background: var(--green-bright);
+}
+
+/* 带操作按钮（如「撤销」）的 toast：默认 pointer-events none，需开启才能点击 */
+.toast.has-action {
+  pointer-events: auto;
+}
+
+.toast-action {
+  flex-shrink: 0;
+  margin-left: 2px;
+  padding: 3px 12px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--green-bright);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.toast-action:hover {
+  background: rgba(255, 255, 255, 0.26);
 }
 
 /* --------------------------------------------------------------------------
@@ -3967,6 +4200,135 @@ body.modal-open {
 .btn-danger {
   background: var(--red);
   color: #fff;
+}
+
+/* 份量面板（复用 confirm-overlay 层级与动效） */
+.portion-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(400px, 100%);
+}
+
+.portion-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.portion-emoji {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: var(--green-soft);
+  font-size: 22px;
+}
+
+.portion-title strong {
+  display: block;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.portion-title small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* 份数快捷档位：四档等分铺满 */
+.portion-chips {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+
+.portion-chip {
+  padding: 9px 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.portion-chip:hover {
+  background: var(--surface-2);
+}
+
+.portion-chip.active {
+  background: var(--green-soft);
+  color: var(--green-deep);
+}
+
+.portion-grams {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.portion-grams span {
+  flex-shrink: 0;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.portion-grams input {
+  width: 76px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.portion-grams small {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.portion-preview {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--green-soft);
+  color: var(--green-deep);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.portion-dialog .confirm-actions {
+  margin-top: 2px;
+}
+
+/* 移动端：底部抽屉形态 */
+@media (max-width: 640px) {
+  .portion-overlay {
+    align-items: flex-end;
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+  }
+
+  .portion-dialog {
+    width: 100%;
+    padding: 20px;
+    border-radius: 24px 24px 0 0;
+    transform: translateY(24px);
+  }
 }
 
 @media (max-width: 640px) {
@@ -7663,6 +8025,20 @@ body.modal-open {
   border-color: rgba(36, 138, 61, 0.3);
 }
 
+.calendar-day.future,
+.calendar-day:disabled {
+  opacity: 0.34;
+  cursor: not-allowed;
+  background: #fafbfa;
+  border-style: dashed;
+}
+
+.calendar-day.future:hover,
+.calendar-day:disabled:hover {
+  border-color: var(--line);
+  background: #fafbfa;
+}
+
 .calendar-day-number {
   display: block;
   font-size: 12px;
@@ -7720,6 +8096,76 @@ body.modal-open {
   font-weight: 400;
 }
 
+.calendar-records {
+  margin-top: 15px;
+}
+
+.calendar-record-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.calendar-record {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  font-size: 12px;
+}
+
+.calendar-record-main {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-soft);
+}
+
+.calendar-record-main b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.calendar-record-kcal {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.calendar-record-remove {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.calendar-record-remove:hover {
+  background: #fdecec;
+  color: #c0392b;
+}
+
+.calendar-record-empty {
+  margin-top: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.calendar-record-readonly {
+  opacity: 0.75;
+}
+
 .calendar-actions {
   display: flex;
   flex-wrap: wrap;
@@ -7771,6 +8217,45 @@ body.modal-open {
 
 .calendar-form .btn {
   margin-top: 11px;
+}
+
+.calendar-servings {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.calendar-servings input {
+  width: 72px;
+  flex: 0 0 72px;
+}
+
+.calendar-servings-btn {
+  height: 32px;
+  min-width: 38px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.calendar-servings-btn:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.calendar-meal-preview {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .calendar-water-form p {

@@ -44,11 +44,26 @@
       <div class="diet-grid">
         <article class="card diet-log reveal">
           <div class="card-top">
-            <div>
+            <div class="diet-date-block">
               <span class="card-label">饮食清单</span>
-              <p class="card-title-sm" id="dietDate">今天</p>
+              <div class="diet-date-nav">
+                <button class="date-nav-btn" id="dietPrevDay" type="button" aria-label="切换到前一天">‹</button>
+                <button class="diet-date-title" id="dietDateBtn" type="button" aria-label="点击选择任意过去日期，直接跳转">
+                  <span class="card-title-sm" id="dietDate">今天</span>
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M2 6.5h12" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 1.5v2M10.5 1.5v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </button>
+                <button class="date-nav-btn" id="dietNextDay" type="button" aria-label="切换到后一天" disabled>›</button>
+              </div>
+              <div class="diet-backfill" id="dietBackfill" hidden>
+                <span class="pill pill-amber">补记中</span>
+                <button class="backfill-today" id="dietBackToToday" type="button">回到今天</button>
+              </div>
             </div>
-            <span class="pill pill-green" id="dietRemainPill">剩余 1,420 kcal</span>
+            <div class="diet-head-actions">
+              <button class="copy-yesterday" id="copyYesterdayBtn" type="button">复制昨天</button>
+              <span class="pill pill-green" id="dietRemainPill">剩余 1,420 kcal</span>
+            </div>
+            <input type="date" id="dietDatePicker" class="diet-date-picker" aria-label="选择要查看的日期" tabindex="-1">
           </div>
 
           <div class="diet-progress-head">
@@ -61,11 +76,22 @@
           <div class="progress progress-lg"><span class="progress-fill" id="dietBar"></span></div>
           <p class="diet-budget-note" id="dietBudgetNote">今日预算 = 目标热量 + 运动回补</p>
 
-          <div class="diet-macros">
-            <span class="diet-macros-label">每日推荐</span>
-            <span>蛋白质 <b id="dietProtein">109</b> g</span>
-            <span>碳水 <b id="dietCarbs">158</b> g</span>
-            <span>脂肪 <b id="dietFat">39</b> g</span>
+          <div class="diet-macros" id="dietMacros">
+            <div class="macro-row" id="macroRowProtein">
+              <span class="macro-name">蛋白质</span>
+              <span class="macro-track"><span class="macro-fill" id="dietProteinBar"></span></span>
+              <span class="macro-value"><b id="dietProtein">0</b> / <i id="dietProteinGoal">—</i> g</span>
+            </div>
+            <div class="macro-row" id="macroRowCarbs">
+              <span class="macro-name">碳水</span>
+              <span class="macro-track"><span class="macro-fill" id="dietCarbsBar"></span></span>
+              <span class="macro-value"><b id="dietCarbs">0</b> / <i id="dietCarbsGoal">—</i> g</span>
+            </div>
+            <div class="macro-row" id="macroRowFat">
+              <span class="macro-name">脂肪</span>
+              <span class="macro-track"><span class="macro-fill" id="dietFatBar"></span></span>
+              <span class="macro-value"><b id="dietFat">0</b> / <i id="dietFatGoal">—</i> g</span>
+            </div>
           </div>
 
           <div class="meal-groups" id="mealList" aria-live="polite"></div>
@@ -88,6 +114,13 @@
             </div>
           </div>
 
+          <div class="filter-chips" id="quickChips" role="group" aria-label="快捷筛选">
+            <button class="chip active" type="button" data-quick="all">全部</button>
+            <button class="chip" type="button" data-quick="often">常吃</button>
+            <button class="chip" type="button" data-quick="recent">最近</button>
+            <button class="chip" type="button" data-quick="favorite">收藏</button>
+          </div>
+
           <div class="search-wrap">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.5"/><path d="m10.6 10.6 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
             <input id="foodSearch" type="search" placeholder="搜索食物，例如：鸡胸肉" autocomplete="off">
@@ -101,6 +134,9 @@
             <button class="chip" type="button" data-filter="水果">水果</button>
             <button class="chip" type="button" data-filter="脂肪">脂肪</button>
             <button class="chip" type="button" data-filter="饮品">饮品</button>
+            <button class="chip" type="button" data-filter="家常菜">家常菜</button>
+            <button class="chip" type="button" data-filter="外卖">外卖</button>
+            <button class="chip" type="button" data-filter="零食">零食</button>
           </div>
 
           <div class="food-grid" id="foodGrid"></div>
