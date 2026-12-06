@@ -60,6 +60,8 @@
               </div>
             </div>
             <div class="diet-head-actions">
+              <button class="copy-yesterday" id="mealPlanBtn" type="button">今日推荐</button>
+              <button class="copy-yesterday" id="estimateBtn" type="button">估算一顿</button>
               <button class="copy-yesterday" id="copyYesterdayBtn" type="button">复制昨天</button>
               <span class="pill pill-green" id="dietRemainPill">剩余 1,420 kcal</span>
             </div>
@@ -95,6 +97,58 @@
           </div>
 
           <div class="meal-groups" id="mealList" aria-live="polite"></div>
+
+          <section class="diet-structure" id="dietStructure" aria-labelledby="dietStructureTitle">
+            <div class="diet-structure-head">
+              <span class="structure-title" id="dietStructureTitle">饮食结构</span>
+              <span class="structure-note">按 4/4/9 供能比估算</span>
+            </div>
+            <div class="diet-structure-body" id="dietStructureBody"></div>
+          </section>
+
+          <section class="fasting-block" id="fastingBlock" aria-labelledby="fastingTitle">
+            <div class="fasting-summary">
+              <div class="fasting-summary-main">
+                <span class="fasting-title" id="fastingTitle">断食窗口</span>
+                <strong class="fasting-status" id="fastingStatus">断食计划未开启</strong>
+                <span class="fasting-plan-line" id="fastingPlanLine" hidden></span>
+                <small class="fasting-detail" id="fastingDetail" hidden></small>
+              </div>
+              <div class="fasting-summary-actions">
+                <span class="pill pill-green fasting-state-pill" id="fastingStatePill" hidden></span>
+                <button class="fasting-setup-btn" id="fastingSetupBtn" type="button"
+                  aria-expanded="false" aria-controls="fastingPanel">设置</button>
+              </div>
+            </div>
+            <div class="fasting-progress" id="fastingProgressWrap" hidden>
+              <div class="progress fasting-bar-track"><span class="progress-fill" id="fastingBar"></span></div>
+            </div>
+            <div class="fasting-panel" id="fastingPanel" hidden>
+              <div class="fasting-panel-row">
+                <label class="fasting-switch">
+                  <input type="checkbox" id="fastingEnabled">
+                  <span>开启断食计划</span>
+                </label>
+              </div>
+              <div class="fasting-panel-row">
+                <span class="fasting-panel-label">方案</span>
+                <div class="filter-chips fasting-plan-chips" id="fastingPlanChips" role="group" aria-label="选择断食方案">
+                  <button class="chip" type="button" data-fasting-plan="14:10">14:10</button>
+                  <button class="chip active" type="button" data-fasting-plan="16:8">16:8</button>
+                </div>
+              </div>
+              <div class="fasting-panel-row">
+                <span class="fasting-panel-label">窗口开始</span>
+                <input class="fasting-time" id="fastingStart" type="time" value="12:00" step="60">
+                <small class="fasting-end-hint" id="fastingEndHint">结束时间 20:00</small>
+              </div>
+              <div class="fasting-panel-actions">
+                <button class="btn btn-ghost btn-sm" id="fastingCancelBtn" type="button">取消</button>
+                <button class="btn btn-primary btn-sm" id="fastingSaveBtn" type="button">保存</button>
+              </div>
+            </div>
+          </section>
+
           <p class="diet-disclaimer">本工具不替代医疗建议；如有特殊健康状况，请咨询医生或营养师。</p>
         </article>
 
@@ -137,14 +191,26 @@
             <button class="chip" type="button" data-filter="家常菜">家常菜</button>
             <button class="chip" type="button" data-filter="外卖">外卖</button>
             <button class="chip" type="button" data-filter="零食">零食</button>
+            <button class="chip" type="button" data-filter="我的">我的</button>
           </div>
 
           <div class="food-grid" id="foodGrid"></div>
 
           <div class="custom-food">
-            <input id="customName" type="text" placeholder="自定义食物名称" maxlength="20">
-            <input id="customKcal" type="number" placeholder="热量 kcal" min="1" max="2000" inputmode="numeric">
-            <button class="btn btn-ghost btn-sm" id="customAddBtn" type="button">添加</button>
+            <div class="custom-food-row">
+              <input id="customName" type="text" placeholder="名称（必填）" maxlength="20">
+              <input id="customKcal" type="number" placeholder="热量 kcal（必填）" min="1" max="2000" inputmode="numeric">
+            </div>
+            <div class="custom-food-row custom-food-macros">
+              <input id="customProtein" type="number" placeholder="蛋白 g" min="0" max="500" inputmode="decimal">
+              <input id="customCarbs" type="number" placeholder="碳水 g" min="0" max="500" inputmode="decimal">
+              <input id="customFat" type="number" placeholder="脂肪 g" min="0" max="500" inputmode="decimal">
+              <input id="customPortion" type="text" placeholder="份量（1 份）" maxlength="12">
+            </div>
+            <div class="custom-food-actions">
+              <button class="btn btn-ghost btn-sm" id="customAddOnceBtn" type="button">只加这一次</button>
+              <button class="btn btn-primary btn-sm" id="customSaveAddBtn" type="button">保存并添加</button>
+            </div>
           </div>
         </article>
       </div>
@@ -169,6 +235,14 @@
       <p class="copyright">© 2026 leanfit · 适用于健康成年人日常体重管理；孕妇、哺乳期、未成年人、慢性病患者或进食障碍人群请先咨询医生或营养师。</p>
     </div>
   </footer>
+
+  <div class="confirm-overlay mealplan-overlay" id="mealPlanOverlay" hidden>
+    <div class="confirm-dialog mealplan-dialog" role="dialog" aria-modal="true" aria-labelledby="mealPlanTitle"></div>
+  </div>
+
+  <div class="confirm-overlay estimate-overlay" id="estimateOverlay" hidden>
+    <div class="confirm-dialog estimate-dialog" role="dialog" aria-modal="true" aria-labelledby="estimateTitle"></div>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

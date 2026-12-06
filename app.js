@@ -59,6 +59,14 @@
     male: 1500
   };
 
+  // 断食方案（T-011）：数字为「禁食:进食」小时数，默认进食窗口 12:00 开始。
+  // 必须声明在 state 初始化之前，createEmptyState / loadState 会用到。
+  const FASTING_PLANS = {
+    '16:8': { label: '16:8', fastHours: 16, eatHours: 8 },
+    '14:10': { label: '14:10', fastHours: 14, eatHours: 10 }
+  };
+  const FASTING_DEFAULT = { enabled: false, plan: '16:8', start: '12:00' };
+
   // 食物库：kcal / protein / carbs / fat 均为该基准份量的数值（宏量单位 g），
   // 满足 |4×protein + 4×carbs + 9×fat − kcal| ≤ kcal × 15% 的自洽校验。
   const FOODS = [
@@ -197,6 +205,214 @@
     '允许偶尔吃多：一顿大餐不会毁掉进度，重要的是下一顿回到正轨。',
     '细嚼慢咽：大脑接收到「饱」的信号大约需要 20 分钟，吃慢一点更容易控制食量。',
     '关注趋势，不看单日：体重每天都会波动，看一周的平均值才更准确。'
+  ];
+
+  // 今日一课：内置减脂知识库，按日期轮换，每天一条；不请求网络。
+  const LESSONS = [
+    {
+      id: 'weight-fluctuation',
+      title: '体重为什么一天能差 1 公斤',
+      body: '早晚体重差 0.5–1.5 公斤很常见，主要来自水分、食物残渣和糖原储备，而不是一天长出的脂肪。1 公斤脂肪约等于 7700 千卡，一天很难吃出这个量，短期上下跳更多是「水在动」。',
+      tip: '固定晨起空腹称重，只对比同一时段的数字。'
+    },
+    {
+      id: 'morning-weigh',
+      title: '称重为什么建议固定在晨起空腹',
+      body: '人体一天内的体重会随进食、饮水、排便和出汗变化，所以下午的数字和早上完全没有可比性。把称重固定在起床后、上厕所后、吃早餐前，条件一致，变化才反映真实趋势。',
+      tip: '把体重秤放在卫生间，起床顺手称一次。'
+    },
+    {
+      id: 'week-average',
+      title: '只看周均，不看单日',
+      body: '单日体重噪声很大，一周均值能把噪声摊平。如果连续 2–3 周的周均都在下降，说明方向是对的；某一天突然上涨，不用急着改计划，先观察接下来几天的数字。',
+      tip: '每周日算一次过去 7 天的平均体重并记下来。'
+    },
+    {
+      id: 'water-sodium',
+      title: '吃咸了，第二天重一点很正常',
+      body: '一顿重口味外卖可能让第二天的体重多出 0.5–1 公斤，这是钠让身体多留了水。多喝水、正常吃钾丰富的蔬菜水果，通常 2–3 天就会回落。它不影响脂肪量，只是把体重数字抬了一下。',
+      tip: '吃咸后的第二天多喝水，别急着减少主食。'
+    },
+    {
+      id: 'period-weight',
+      title: '经期前后体重会波动',
+      body: '经期前一周，雌激素和孕激素变化会让身体储水，体重可能上升 0.5–2 公斤，同时食欲也会变强。这段时间的数字不适合用来判断减脂效果，经期结束后通常会自然回落。',
+      tip: '经期前记录体重时备注一下周期，看趋势时跳过这几天。'
+    },
+    {
+      id: 'protein-per-meal',
+      title: '蛋白质要分到每一餐',
+      body: '蛋白质一次吃很多，身体也用不完，多余的会被当作能量消耗掉。把一天的蛋白质分成 3–4 餐，每餐 20–35 克，肌肉合成的效率更高，饱腹感也更均匀。',
+      tip: '每餐先安排一份蛋白，再配主食和蔬菜。'
+    },
+    {
+      id: 'protein-amount',
+      title: '一天到底要吃多少蛋白质',
+      body: '减脂期蛋白质建议每天每公斤体重 1.2–1.6 克，训练量大可以到 1.6–2.0 克。以 60 公斤为例，大约是 72–96 克，相当于 300 克鸡胸肉加 2 个鸡蛋再加一杯牛奶的量。',
+      tip: '在饮食页看一眼蛋白质进度，晚餐补足缺口。'
+    },
+    {
+      id: 'carb-choice',
+      title: '碳水不是敌人，来源更关键',
+      body: '碳水本身不会让人发胖，总量和来源才是关键。同样是 200 千卡，白粥很快饿，糙米、燕麦、红薯更耐饿。把一半精制主食换成全谷物或薯类，血糖更平稳，也更容易控制下一顿的食量。',
+      tip: '每餐主食里至少有一份粗粮或薯类。'
+    },
+    {
+      id: 'carb-timing',
+      title: '把碳水多安排在训练前后',
+      body: '训练前 1–2 小时吃一点碳水，训练时更有力气；训练后补充碳水和蛋白质，帮助恢复。减脂期不必刻意避开碳水，尤其是力量训练日，吃够碳水反而能保住训练质量。',
+      tip: '把一天里较多的主食安排在训练前后。'
+    },
+    {
+      id: 'fat-floor',
+      title: '脂肪有下限，不能一味压低',
+      body: '脂肪参与激素合成和脂溶性维生素吸收，长期吃得太少，容易疲劳、皮肤干、月经紊乱。减脂期脂肪建议不低于每天每公斤体重 0.6 克，优先选择坚果、深海鱼、橄榄油和牛油果。',
+      tip: '每天留一小把坚果或一勺烹调油的额度。'
+    },
+    {
+      id: 'fiber',
+      title: '膳食纤维是被低估的帮手',
+      body: '膳食纤维能增加饱腹感、延缓胃排空，还能帮助排便。成年人每天建议 25–30 克，相当于一斤蔬菜加一份全谷物。突然加太多会胀气，最好在一两周内慢慢加，同时多喝水。',
+      tip: '每餐先吃蔬菜，再吃蛋白和主食。'
+    },
+    {
+      id: 'takeout-trap',
+      title: '外卖最容易踩的热量陷阱',
+      body: '外卖的热量常被低估：一份看似清淡的盖饭，可能因为油、糖和勾芡多出 300–500 千卡。点餐时优先选蒸、煮、烤、炖，少选油炸、红烧、糖醋和干锅。',
+      tip: '外卖备注「少油少糖，酱汁另放」。'
+    },
+    {
+      id: 'sauce-calorie',
+      title: '酱料可能比菜本身还高热量',
+      body: '沙拉酱、芝麻酱、辣椒油、糖醋汁都是热量大户。两勺沙拉酱可能就有 150 千卡，比沙拉本身还高。用醋、柠檬汁、黑胡椒、少量酱油调味，热量能省下一大截。',
+      tip: '酱料单独放，蘸着吃而不是浇满。'
+    },
+    {
+      id: 'liquid-calorie',
+      title: '喝进去的热量最容易被忽略',
+      body: '饮料的热量最容易被忽略，因为它不占肚子。一杯全糖奶茶 400–600 千卡，一瓶果汁也有 200 千卡左右。减脂期优先白水、无糖茶和黑咖啡，想喝甜的就选小杯、少糖。',
+      tip: '把含糖饮料换成水或无糖茶，一周能省下上千千卡。'
+    },
+    {
+      id: 'alcohol',
+      title: '酒精的热量怎么算',
+      body: '酒精每克约 7 千卡，而且身体会优先代谢酒精，暂时搁置脂肪消耗。喝酒还容易让人多吃下酒菜。减脂期不必完全戒，但要有意识地减少频次和量，并把它算进当天热量。',
+      tip: '喝酒前先吃些蛋白质和蔬菜，别空腹。'
+    },
+    {
+      id: 'party-strategy',
+      title: '聚餐怎么吃才不失控',
+      body: '聚餐前别刻意饿一整天，否则更容易吃撑。到场先吃蔬菜和蛋白质，再吃主食和甜点；吃到八分饱就停。一顿吃多不会毁掉进度，第二天回到正常节奏即可。别带着「反正要破戒」的心态提前放弃。',
+      tip: '聚餐当天照常吃早饭和午饭，只把晚餐留出空间。'
+    },
+    {
+      id: 'plateau',
+      title: '平台期该怎么办',
+      body: '体重两三周不动，先别急着砍热量。检查记录是否完整、份量是否估小、日常活动是否减少。如果都稳定，可以调整训练结构或安排一次饮食休息，而不是继续压低摄入。',
+      tip: '遇到平台期先连续记录 7 天完整饮食，再决定是否调整。'
+    },
+    {
+      id: 'metabolic-adaptation',
+      title: '代谢适应不是「代谢坏了」',
+      body: '长期低热量饮食后，身体会通过降低活动量、减少非运动消耗来省能量，这就是代谢适应。它不等于「代谢坏了」。适当提高热量、增加力量训练和日常步数，比一直硬扛更可持续。',
+      tip: '每减 5% 体重，重新评估一次预算和活动量。'
+    },
+    {
+      id: 'refeed',
+      title: '饮食休息：有计划地多吃一点',
+      body: '饮食休息是指在计划内把热量短暂提高到维持水平，通常 1–3 天，帮助缓解疲劳、恢复训练状态。它不是放纵，而是在总热量可控的前提下做分配，适合长期减脂的人。',
+      tip: '安排饮食休息时，优先多吃主食和蛋白质，少吃油炸甜食。'
+    },
+    {
+      id: 'cheat-meal',
+      title: '欺骗餐真的必要吗',
+      body: '欺骗餐不是必需品，它的作用主要是心理放松。如果一顿放开的饭让你接下来几天都收不住，不如改成「计划内的加餐」：选一样最想吃的，控制份量，其余照常。',
+      tip: '把想吃的食物提前写进记录，吃完不补罚。'
+    },
+    {
+      id: 'neat',
+      title: 'NEAT：不运动也能消耗的热量',
+      body: '非运动性活动消耗（NEAT）包括走路、站立、做家务，一天能差出 200–500 千卡。减脂期最容易发生的是不知不觉少动，所以步数下降往往比饮食更能解释平台期。',
+      tip: '每天先定一个 6000–8000 步的下限，忙的时候也尽量走到。'
+    },
+    {
+      id: 'sleep-ghrelin',
+      title: '睡不够，第二天更想吃',
+      body: '睡眠不足会让饥饿素升高、瘦素下降，第二天更容易饿，也更想吃高糖高油的食物。研究里，睡不够的人往往多吃 200–300 千卡。把睡眠当成减脂计划的一部分，比硬扛食欲有效。',
+      tip: '固定上床时间，睡前 1 小时放下手机。'
+    },
+    {
+      id: 'emotional-eating',
+      title: '分清真饿还是情绪性进食',
+      body: '压力大时想吃东西是正常反应，食物能短暂带来安慰。先停 10 分钟，问问自己是饿还是烦；如果是情绪，试试喝水、散步、打电话。真想吃，就坐下来慢慢吃，别边刷手机边吃。',
+      tip: '想吃零食前先喝一杯水，等 10 分钟再决定。'
+    },
+    {
+      id: 'logging-accuracy',
+      title: '记录精度比你以为的更重要',
+      body: '记录的价值在于发现问题，不在于精确到个位。估份量时宁可用厨房秤称几天，建立手感；外出吃饭用「手掌、拳头、拇指」估算。漏记的零食和饮料，往往比主食更容易让预算失真。',
+      tip: '新食物先用秤称一周，之后再目测估算。'
+    },
+    {
+      id: 'portion-estimate',
+      title: '没有秤怎么估份量',
+      body: '手掌大小约等于一份蛋白质，拳头约等于一份主食，双手捧起约等于一份蔬菜。外卖份量通常比家常菜大，可以先吃一半，剩下的留到下一顿，避免一次吃超。',
+      tip: '用拳头和手掌当参照，先估再吃。'
+    },
+    {
+      id: 'satiety',
+      title: '同样热量，饱腹感差别很大',
+      body: '同样热量的食物，饱腹感差别很大。蛋白质、纤维和水分多的食物更顶饿；精制碳水和高油食物容易吃过量。想控制食量，先保证每餐有蔬菜、蛋白和适量主食。',
+      tip: '吃饭顺序改成蔬菜、蛋白、主食，最后再考虑加餐。'
+    },
+    {
+      id: 'adherence',
+      title: '能坚持 80% 就够了',
+      body: '能坚持 80% 的计划，比完美执行两周然后放弃更有用。给自己留出弹性：一周允许 1–2 次计划内的放松，别因为一顿吃多就全盘放弃。减脂比的是谁走得久，不是谁对自己更狠。',
+      tip: '每周只盯三个关键动作：记录、蛋白质、步数。'
+    },
+    {
+      id: 'rate-of-loss',
+      title: '一周减多少比较合理',
+      body: '每周减 0.5–1% 体重比较稳妥。减得太快，肌肉和水分流失更多，反弹风险也更高。如果连续几周掉得过快，可以适当加一点主食，让身体有恢复空间。',
+      tip: '每周比较周均，下降 0.3–0.8 公斤属于正常范围。'
+    },
+    {
+      id: 'strength-retention',
+      title: '减脂期为什么要练力量',
+      body: '热量缺口下，身体可能同时消耗脂肪和肌肉。每周 2–3 次力量训练，配合足够蛋白质，能尽量保住肌肉。肌肉保住了，基础代谢才不会明显下降，复食后也更不容易反弹。',
+      tip: '每周至少安排两次全身力量训练。'
+    },
+    {
+      id: 'restaurant-menu',
+      title: '外食点餐的简单顺序',
+      body: '外食点餐可以先看菜单里的蒸、煮、烤类，再配一份蔬菜和一份蛋白质，主食按拳头量。火锅选清汤，多涮肉和菜，少喝汤底和蘸料。不必追求「最健康」，选一个比平时更好的版本就够了。',
+      tip: '点餐先定蛋白质和蔬菜，再决定主食和饮料。'
+    },
+    {
+      id: 'scale-anxiety',
+      title: '别让体重数字影响情绪',
+      body: '每天称重容易让情绪被数字牵着走。如果一次上涨就影响一整天，可以改成每周固定称 2–3 次，或者只看周均。体重只是指标之一，腰围、训练表现和精力同样重要。',
+      tip: '情绪受体重影响时，改成每周固定两天称重。'
+    },
+    {
+      id: 'plan-flexibility',
+      title: '计划要能适应真实生活',
+      body: '计划要能适应真实生活。加班、出差、聚餐都会打乱节奏，与其追求每天完美，不如提前想好「最低完成版」：比如再晚也记录饮食，没时间训练就走路。完成最低版，也比零强。',
+      tip: '给自己写一个忙乱时的最低完成清单。'
+    },
+    {
+      id: 'snack-planning',
+      title: '零食也可以提前安排',
+      body: '零食不是禁区，关键是提前安排。把每天 100–200 千卡留给喜欢的零食，比临时忍不住吃一大包更可控。选择有蛋白质或纤维的零食，比如酸奶、坚果、水果，饱腹感更好。',
+      tip: '下午容易饿的话，提前准备一份小份加餐。'
+    },
+    {
+      id: 'goal-weight',
+      title: '目标体重不是越低越好',
+      body: '目标体重不是越低越好。过低的体重难以维持，也容易带来脱发、月经紊乱和疲劳。先设一个阶段性目标，比如先减 5%，达到后再评估身体状态和下一步计划。',
+      tip: '把大目标拆成每 2–4 公斤一个阶段。'
+    }
   ];
 
   const EXERCISE_INTENSITIES = {
@@ -662,6 +878,8 @@
   let weightChartMode = 'average';
   let photoRevealStage = 0;
   let reportPeriod = 'week';
+  // 周报/月报期次偏移：0 = 最近一个完整周期，越大越早
+  let reportOffset = 0;
   let pendingImport = null;
   let reminderLoop = null;
   let activeFilter = 'all';
@@ -682,6 +900,9 @@
   let selectedTrainingLevel = 'standard';
   let restTimer = { total: 90, remaining: 90, endsAt: 0, label: '组间休息', running: false };
   let restTimerLoop = null;
+  // 跟练会话只放内存：{ key, action, partKey, totalSets, cursor(下一组 1-based), phase }；落盘的只有组次记录。
+  let followState = null;
+  let followDialog = null;
   let sessionLoop = null;
   let cooldownOpen = false;
   let planEditorOpen = false;
@@ -872,6 +1093,47 @@
       cupMl: settings.cupMl,
       cupTarget: Math.max(1, Math.round(settings.waterTargetMl / settings.cupMl))
     };
+  }
+
+  // 当前体重来源：最新体重记录优先，旧数据缺记录时回退身体数据。
+  function currentWeightKg() {
+    const latest = latestWeightPoint();
+    if (latest && Number(latest.value) > 0) return Number(latest.value);
+    const profileWeight = Number(state.profile && state.profile.weight);
+    return Number.isFinite(profileWeight) && profileWeight > 0 ? profileWeight : 0;
+  }
+
+  // 建议饮水量：体重 × 35 ml，四舍五入到 100 ml；运动日额外 +500 ml。
+  function suggestedWaterMl() {
+    const weight = currentWeightKg();
+    if (!(weight > 0)) return null;
+    const base = Math.round((weight * 35) / 100) * 100;
+    return { base, exerciseBonus: 500, withExercise: base + 500, weight };
+  }
+
+  function hasExerciseOn(key) {
+    const exercises = state.exercises[key];
+    if (Array.isArray(exercises) && exercises.length > 0) return true;
+    const workouts = state.workouts[key];
+    return Boolean(workouts && Object.values(workouts).some(Boolean));
+  }
+
+  // 某天饮水目标 = 设置目标 + 运动日加量；历史日期也按当天运动记录计算。
+  function waterGoalForDate(key) {
+    const setting = waterSetting();
+    const bonus = hasExerciseOn(key) ? 500 : 0;
+    const targetMl = setting.targetMl + bonus;
+    return {
+      targetMl,
+      cupMl: setting.cupMl,
+      cupTarget: Math.max(1, Math.round(targetMl / setting.cupMl)),
+      bonus
+    };
+  }
+
+  function formatWaterWeight(kg) {
+    const value = Math.round(Number(kg) * 10) / 10;
+    return Number.isInteger(value) ? String(value) : value.toFixed(1);
   }
 
   function syncProfileWeightFromRecords() {
@@ -1192,8 +1454,12 @@
       lastBudgetDate: null,
       recalcDismissedWeight: null,
       goalRiskAcks: [],
+      customFoods: [],
       favoriteFoods: [],
       foodUsage: {},
+      fasting: { ...FASTING_DEFAULT },
+      lessonRead: {},
+      achievements: {},
       tipIndex: 0
     };
   }
@@ -1271,8 +1537,12 @@
       lastBudgetDate: today,
       recalcDismissedWeight: null,
       goalRiskAcks: [],
+      customFoods: [],
       favoriteFoods: ['鸡胸肉', '水煮蛋', '燕麦片'],
       foodUsage: createDemoFoodUsage(),
+      fasting: { ...FASTING_DEFAULT },
+      lessonRead: {},
+      achievements: {},
       tipIndex: 0
     };
   }
@@ -1317,8 +1587,12 @@
               lastBudgetDate: demo.lastBudgetDate || null,
               recalcDismissedWeight: Number(demo.recalcDismissedWeight) || null,
               goalRiskAcks: Array.isArray(demo.goalRiskAcks) ? demo.goalRiskAcks.slice(-20) : [],
+              customFoods: normalizeCustomFoods(demo.customFoods),
               favoriteFoods: normalizeFavoriteFoods(demo.favoriteFoods),
               foodUsage: normalizeFoodUsage(demo.foodUsage),
+              fasting: normalizeFasting(demo.fasting),
+              lessonRead: normalizeLessonRead(demo.lessonRead),
+              achievements: normalizeAchievements(demo.achievements),
               tipIndex: Number.isFinite(demo.tipIndex) ? demo.tipIndex : 0
             };
           }
@@ -1397,8 +1671,12 @@
         lastBudgetDate: parsed.lastBudgetDate || (profile ? dateKey() : null),
         recalcDismissedWeight: Number(parsed.recalcDismissedWeight) || null,
         goalRiskAcks: Array.isArray(parsed.goalRiskAcks) ? parsed.goalRiskAcks.slice(-20) : [],
+        customFoods: normalizeCustomFoods(parsed.customFoods),
         favoriteFoods: normalizeFavoriteFoods(parsed.favoriteFoods),
         foodUsage: normalizeFoodUsage(parsed.foodUsage),
+        fasting: normalizeFasting(parsed.fasting),
+        lessonRead: normalizeLessonRead(parsed.lessonRead),
+        achievements: normalizeAchievements(parsed.achievements),
         tipIndex: Number.isFinite(parsed.tipIndex) ? parsed.tipIndex : 0
       };
     } catch (error) {
@@ -1845,6 +2123,93 @@
     $('#heroWater').textContent = String(count);
   }
 
+  // 只保留有效课卡：缺 id / 标题 / 正文的条目跳过，标题重复的只留第一条。
+  function lessonPool() {
+    const seen = new Set();
+    return LESSONS.filter((lesson) => {
+      if (!lesson || typeof lesson !== 'object') return false;
+      const id = String(lesson.id || '').trim();
+      const title = String(lesson.title || '').trim();
+      const body = String(lesson.body || '').trim();
+      if (!id || !title || !body) return false;
+      if (seen.has(title)) return false;
+      seen.add(title);
+      return true;
+    });
+  }
+
+  // 距 2026-01-01 的本地天数差，避免时区与夏令时误差。
+  function lessonDayIndex(date = new Date()) {
+    const start = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const epoch = new Date(2026, 0, 1);
+    return Math.round((start - epoch) / 86400000);
+  }
+
+  function lessonForDate(date = new Date()) {
+    const pool = lessonPool();
+    if (!pool.length) return null;
+    const days = lessonDayIndex(date);
+    return pool[((days % pool.length) + pool.length) % pool.length];
+  }
+
+  // 已读记录按日期保存，只保留最近 30 天，旧数据缺失时安全兜底。
+  function normalizeLessonRead(raw) {
+    const result = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return result;
+    const cutoff = dateKey(addDays(new Date(), -30));
+    Object.keys(raw).forEach((key) => {
+      const value = raw[key];
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
+      if (typeof value !== 'string' || !value.trim()) return;
+      if (key < cutoff) return;
+      result[key] = value.trim();
+    });
+    return result;
+  }
+
+  function renderHomeLesson() {
+    const card = $('#homeLesson');
+    const body = $('#lessonBody');
+    if (!card || !body) return;
+    const lesson = lessonForDate();
+    if (!lesson) {
+      card.hidden = true;
+      body.innerHTML = '';
+      return;
+    }
+    card.hidden = false;
+    const readMap = state.lessonRead && typeof state.lessonRead === 'object' ? state.lessonRead : {};
+    if (readMap[dateKey()] === lesson.id) {
+      card.classList.add('is-done');
+      body.innerHTML = `
+        <div class="lesson-done">
+          <span class="lesson-done-check" aria-hidden="true">✓</span>
+          <span>今日一课已完成 · 明天见</span>
+        </div>`;
+      return;
+    }
+    card.classList.remove('is-done');
+    body.innerHTML = `
+      <h3 class="lesson-title">${escapeHtml(lesson.title)}</h3>
+      <p class="lesson-body">${escapeHtml(lesson.body)}</p>
+      ${lesson.tip ? `<p class="lesson-tip"><span class="lesson-tip-label">今天可以这样做</span>${escapeHtml(lesson.tip)}</p>` : ''}
+      <div class="lesson-foot">
+        <button class="btn btn-primary btn-sm" type="button" data-lesson-done>知道了</button>
+      </div>`;
+  }
+
+  function completeHomeLesson() {
+    if (guardDemoWrite()) return;
+    const lesson = lessonForDate();
+    if (!lesson) return;
+    if (!state.lessonRead || typeof state.lessonRead !== 'object') state.lessonRead = {};
+    state.lessonRead[dateKey()] = lesson.id;
+    state.lessonRead = normalizeLessonRead(state.lessonRead);
+    saveState();
+    renderHomeLesson();
+    showToast('明天见，今天继续按计划来');
+  }
+
   function renderHomeTip() {
     const index = ((state.tipIndex % TIPS.length) + TIPS.length) % TIPS.length;
     $('#tipText').textContent = TIPS[index];
@@ -1916,9 +2281,28 @@
 
     const cups = todayWater().filter(Boolean).length;
     const water = waterSetting();
+    const waterGoal = waterGoalForDate(dateKey());
+    const suggestion = suggestedWaterMl();
     $('#homeWater').textContent = formatNumber(cups * water.cupMl);
-    if ($('#homeWaterGoal')) $('#homeWaterGoal').textContent = formatNumber(water.targetMl);
-    $('#homeWaterBar').style.width = `${Math.min(100, (cups / water.cupTarget) * 100)}%`;
+    if ($('#homeWaterGoal')) $('#homeWaterGoal').textContent = formatNumber(waterGoal.targetMl);
+    $('#homeWaterBar').style.width = `${Math.min(100, (cups / waterGoal.cupTarget) * 100)}%`;
+
+    const waterAdvice = $('#homeWaterAdvice');
+    const waterSuggestText = $('#homeWaterSuggest');
+    const waterAdopt = $('#homeWaterAdopt');
+    if (waterAdvice && waterSuggestText && waterAdopt) {
+      if (suggestion) {
+        waterAdvice.hidden = false;
+        waterSuggestText.textContent = `建议 ${formatNumber(suggestion.base)} ml（按体重 ${formatWaterWeight(suggestion.weight)} kg × 35）`;
+        waterAdopt.hidden = Math.abs(water.targetMl - suggestion.base) < 300;
+      } else {
+        waterAdvice.hidden = true;
+        waterAdopt.hidden = true;
+      }
+    }
+    const waterExercise = $('#homeWaterExercise');
+    if (waterExercise) waterExercise.hidden = waterGoal.bonus <= 0;
+
     $('#homeWaterAdd').disabled = !target;
     $('#homeWaterRemove').disabled = cups <= 0;
     $('#homeExercise').textContent = formatNumber(todayBurned());
@@ -2040,13 +2424,40 @@
 
     let trainingDays = 0;
     let waterDays = 0;
+    const waterTrend = [];
     for (let offset = 6; offset >= 0; offset -= 1) {
-      const key = dateKey(addDays(new Date(), -offset));
-      const hasTraining = (Array.isArray(state.exercises[key]) && state.exercises[key].length > 0)
-        || Boolean(state.workouts[key] && Object.values(state.workouts[key]).some(Boolean));
+      const date = addDays(new Date(), -offset);
+      const key = dateKey(date);
+      const hasTraining = hasExerciseOn(key);
       if (hasTraining) trainingDays += 1;
-      const water = Array.isArray(state.water[key]) ? state.water[key].filter(Boolean).length : 0;
-      if (water >= waterSetting().cupTarget) waterDays += 1;
+      const goal = waterGoalForDate(key);
+      const list = Array.isArray(state.water[key]) ? state.water[key] : [];
+      const count = list.filter(Boolean).length;
+      const logged = list.some(Boolean);
+      if (count >= goal.cupTarget) waterDays += 1;
+      const ratio = goal.cupTarget > 0 ? Math.min(1, count / goal.cupTarget) : 0;
+      waterTrend.push({
+        key,
+        weekday: ['日', '一', '二', '三', '四', '五', '六'][date.getDay()],
+        count,
+        cupTarget: goal.cupTarget,
+        met: count >= goal.cupTarget,
+        logged,
+        height: Math.max(8, Math.round(ratio * 100))
+      });
+    }
+
+    const waterTrendBox = $('#weekWater');
+    if (waterTrendBox) {
+      waterTrendBox.innerHTML = `
+        <div class="week-water-head"><span>饮水趋势</span><small>已喝 / 目标杯数</small></div>
+        <div class="week-water-bars">${waterTrend.map((day) => `
+          <div class="week-water-col" title="${day.key} · ${day.count} / ${day.cupTarget} 杯">
+            <span class="week-water-bar${day.met ? ' met' : ''}${day.logged ? '' : ' empty'}"
+              style="height:${day.logged ? day.height : 100}%"></span>
+            <small>${day.weekday}</small>
+          </div>`).join('')}
+        </div>`;
     }
 
     const start = Number(state.startWeight);
@@ -2123,16 +2534,39 @@
     showToast('已撤销 1 杯水');
   }
 
+  // 只在用户点击时采用建议值，不自动覆盖现有饮水设置。
+  function adoptSuggestedWater() {
+    if (guardDemoWrite()) return;
+    const suggestion = suggestedWaterMl();
+    if (!suggestion) return;
+    state.settings = normalizeSettings({
+      ...(state.settings || {}),
+      waterTargetMl: suggestion.base
+    });
+    saveState();
+    renderHomeStatus();
+    renderHomeBudget();
+    renderHomeTodos();
+    renderHomeWeek();
+    showToast(`饮水目标已改为 ${formatNumber(suggestion.base)} ml`);
+  }
+
   function initHomePage() {
     renderHomeStatus();
     renderHomeBudget();
     renderHomeTodos();
     renderHomeWeek();
     renderHomeTipContextual();
+    renderHomeLesson();
     renderHomeReportBanner();
 
     $('#homeWaterAdd').addEventListener('click', addHomeWater);
     $('#homeWaterRemove').addEventListener('click', removeHomeWater);
+    const adoptWaterBtn = $('#homeWaterAdopt');
+    if (adoptWaterBtn) adoptWaterBtn.addEventListener('click', adoptSuggestedWater);
+    $('#lessonBody').addEventListener('click', (event) => {
+      if (event.target.closest('[data-lesson-done]')) completeHomeLesson();
+    });
     $('#homeTodos').addEventListener('click', (event) => {
       const button = event.target.closest('[data-todo-action="water"]');
       if (button) addHomeWater();
@@ -2874,6 +3308,129 @@ const saveGoal = async () => {
     renderDiet();
   }
 
+  // T-011 断食窗口：配置兜底 + 时间计算。所有时间统一转成当天分钟数比较，
+  // 跨午夜用「窗口结束分钟数 < 开始分钟数」判定，避免直接用 Date 比较踩坑。
+  function normalizeFasting(value) {
+    const source = value && typeof value === 'object' ? value : {};
+    const plan = Object.prototype.hasOwnProperty.call(FASTING_PLANS, source.plan)
+      ? source.plan
+      : FASTING_DEFAULT.plan;
+    const rawStart = String(source.start || '');
+    const start = /^([01]\d|2[0-3]):[0-5]\d$/.test(rawStart) ? rawStart : FASTING_DEFAULT.start;
+    return { enabled: Boolean(source.enabled), plan, start };
+  }
+
+  function clockMinutes(value) {
+    const parts = String(value || '').split(':');
+    const hour = Number(parts[0]);
+    const minute = Number(parts[1]);
+    if (!Number.isFinite(hour) || !Number.isFinite(minute)) return 0;
+    return ((Math.round(hour * 60 + minute) % 1440) + 1440) % 1440;
+  }
+
+  function minutesToClock(total) {
+    const norm = ((Math.round(total) % 1440) + 1440) % 1440;
+    return `${pad(Math.floor(norm / 60))}:${pad(norm % 60)}`;
+  }
+
+  // start 是进食窗口开始时间；方案决定进食时长，结束时间自动推算（可能跨午夜）
+  function fastingWindow(planKey, start) {
+    const plan = FASTING_PLANS[planKey] || FASTING_PLANS[FASTING_DEFAULT.plan];
+    const startMinutes = clockMinutes(start);
+    const eatMinutes = plan.eatHours * 60;
+    return {
+      plan,
+      startMinutes,
+      endMinutes: (startMinutes + eatMinutes) % 1440,
+      start: minutesToClock(startMinutes),
+      end: minutesToClock(startMinutes + eatMinutes),
+      crossMidnight: startMinutes + eatMinutes >= 1440
+    };
+  }
+
+  // 当前状态：是否开启、进食中/禁食中、距下一个节点的剩余分钟与当前阶段进度
+  function fastingStatusAt(date = new Date()) {
+    const config = normalizeFasting(state.fasting);
+    if (!config.enabled) return { enabled: false, config };
+    const win = fastingWindow(config.plan, config.start);
+    const nowMinutes = date.getHours() * 60 + date.getMinutes();
+    const inWindow = win.crossMidnight
+      ? nowMinutes >= win.startMinutes || nowMinutes < win.endMinutes
+      : nowMinutes >= win.startMinutes && nowMinutes < win.endMinutes;
+    const nextMinutes = inWindow ? win.endMinutes : win.startMinutes;
+    const remain = (((nextMinutes - nowMinutes) % 1440) + 1440) % 1440 || 1440;
+    const phaseTotal = (inWindow ? win.plan.eatHours : win.plan.fastHours) * 60;
+    return {
+      enabled: true,
+      config,
+      window: win,
+      fasting: !inWindow,
+      status: inWindow ? '进食中' : '禁食中',
+      nextClock: inWindow ? win.end : win.start,
+      nextLabel: inWindow ? '结束' : '开始',
+      remain,
+      progress: phaseTotal > 0
+        ? Math.min(100, Math.max(0, ((phaseTotal - remain) / phaseTotal) * 100))
+        : 0
+    };
+  }
+
+  function fastingRemainText(minutes) {
+    const total = Math.max(0, Math.round(minutes));
+    const hours = Math.floor(total / 60);
+    const rest = total % 60;
+    if (hours <= 0) return `${rest} 分钟`;
+    return rest === 0 ? `${hours} 小时` : `${hours} 小时 ${rest} 分`;
+  }
+
+  // 只刷新断食卡片，不整页重绘，避免每分钟刷新时清掉清单里的动画与焦点
+  function renderFasting() {
+    const block = $('#fastingBlock');
+    if (!block) return;
+    const info = fastingStatusAt();
+    const statusEl = $('#fastingStatus');
+    const planLine = $('#fastingPlanLine');
+    const detail = $('#fastingDetail');
+    const pill = $('#fastingStatePill');
+    const progressWrap = $('#fastingProgressWrap');
+    const bar = $('#fastingBar');
+
+    if (!info.enabled) {
+      if (statusEl) statusEl.textContent = '断食计划未开启';
+      if (planLine) {
+        planLine.textContent = '';
+        planLine.hidden = true;
+      }
+      if (detail) {
+        detail.textContent = '';
+        detail.hidden = true;
+      }
+      if (pill) pill.hidden = true;
+      if (progressWrap) progressWrap.hidden = true;
+      block.classList.remove('is-fasting');
+      return;
+    }
+
+    const win = info.window;
+    if (statusEl) statusEl.textContent = info.status;
+    if (planLine) {
+      planLine.textContent = `${win.plan.label} · 进食窗口 ${win.start}–${win.crossMidnight ? '次日 ' : ''}${win.end}`;
+      planLine.hidden = false;
+    }
+    if (detail) {
+      detail.textContent = `距${info.nextLabel} ${info.nextClock} 还有 ${fastingRemainText(info.remain)}`;
+      detail.hidden = false;
+    }
+    if (pill) {
+      pill.textContent = win.plan.label;
+      pill.className = `pill fasting-state-pill ${info.fasting ? 'pill-amber' : 'pill-green'}`;
+      pill.hidden = false;
+    }
+    if (bar) bar.style.width = `${info.progress}%`;
+    if (progressWrap) progressWrap.hidden = false;
+    block.classList.toggle('is-fasting', info.fasting);
+  }
+
   function renderDiet() {
     const isToday = viewDate === dateKey();
     const intake = dayMacros(viewDate).kcal;
@@ -2934,6 +3491,11 @@ const saveGoal = async () => {
       copyYesterdayBtnEl.classList.toggle('is-disabled', !isToday);
       copyYesterdayBtnEl.setAttribute('aria-disabled', String(!isToday));
     }
+    const mealPlanBtnEl = $('#mealPlanBtn');
+    if (mealPlanBtnEl) {
+      mealPlanBtnEl.classList.toggle('is-disabled', !isToday);
+      mealPlanBtnEl.setAttribute('aria-disabled', String(!isToday));
+    }
 
     const list = $('#mealList');
     list.innerHTML = MEAL_TYPES.map((type) => {
@@ -2946,7 +3508,7 @@ const saveGoal = async () => {
           <li class="meal-item">
             <span class="meal-emoji">${escapeHtml(meal.emoji || '🍽️')}</span>
             <div class="meal-info">
-              <strong>${escapeHtml(meal.name)}</strong>
+              <strong>${escapeHtml(meal.name)}${meal.fasting ? '<span class="meal-fasting-tag" title="这条记录是在禁食窗口内添加的">窗口内</span>' : ''}${meal.estimate ? '<span class="meal-estimate-tag" title="按就餐场景的区间中位值估算">估算</span>' : ''}</strong>
               <small>${escapeHtml(meal.portion || '1 份')} · ${escapeHtml(meal.time || '刚刚')}</small>
             </div>
             <span class="meal-kcal">${formatNumber(meal.kcal)}<span>kcal</span></span>
@@ -2967,6 +3529,101 @@ const saveGoal = async () => {
         ${itemHtml ? `<ul class="meal-items">${itemHtml}</ul>` : `<p class="meal-group-empty">还没记${type.name}，点右上「复制${type.name}」或从右边食物库点「+」</p>`}
       </section>`;
     }).join('');
+    renderFasting();
+    renderDietStructure();
+  }
+
+  // —— 饮食结构分析（T-014）——
+  // 三大宏量供能比按 4/4/9 计算，四舍五入到整数并保证三者合计 100%：
+  // 差额集中到能量占比最大的那一项，避免出现 99% / 101%。
+  function sharePercentages(proteinEnergy, carbsEnergy, fatEnergy) {
+    const energies = [proteinEnergy, carbsEnergy, fatEnergy];
+    const total = energies.reduce((sum, value) => sum + value, 0);
+    if (!(total > 0)) return null;
+    const raw = energies.map((value) => (value / total) * 100);
+    const rounded = raw.map((value) => Math.round(value));
+    const diff = 100 - rounded.reduce((sum, value) => sum + value, 0);
+    if (diff !== 0) {
+      let largest = 0;
+      for (let i = 1; i < raw.length; i += 1) if (raw[i] > raw[largest]) largest = i;
+      rounded[largest] += diff;
+    }
+    return { protein: rounded[0], carbs: rounded[1], fat: rounded[2] };
+  }
+
+  // 蔬果份数按「条目数」统计：用记录名字反查食物库 tag，命中「蔬菜 / 水果」才计一条。
+  // 自定义食物 tag 是「我的」，自然不计入；找不到对应食物（脏数据）时也不计入。
+  function veggieFruitCount(meals) {
+    return meals.reduce((count, meal) => {
+      const food = findFood(meal.name);
+      if (food && (food.tag === '蔬菜' || food.tag === '水果')) return count + 1;
+      return count;
+    }, 0);
+  }
+
+  // 计算某天的饮食结构：供能比、目标供能比、蔬果份数与一句提示。
+  function computeDietStructure(key) {
+    const meals = mealsOnDate(key);
+    const macros = dayMacros(key);
+    const proteinEnergy = macros.protein * 4;
+    const carbsEnergy = macros.carbs * 4;
+    const fatEnergy = macros.fat * 9;
+    const vegCount = veggieFruitCount(meals);
+    if (!meals.length) return { empty: true };
+    const own = sharePercentages(proteinEnergy, carbsEnergy, fatEnergy);
+    const metrics = computeMetrics(state.profile);
+    const goal = sharePercentages(metrics.protein * 4, metrics.carbs * 4, metrics.fat * 9)
+      || { protein: 0, carbs: 0, fat: 0 };
+    let tip;
+    if (!own) {
+      // 有记录但宏量全为 0（旧记录缺字段）：无法判断结构，给保守提示
+      tip = '部分记录缺少宏量数据，结构仅供参考';
+    } else if (own.fat > 35) {
+      tip = '脂肪占比偏高，注意烹调油、坚果和酱料';
+    } else if (own.protein < 15) {
+      tip = '蛋白占比偏低，下一餐优先补一份蛋白质';
+    } else if (vegCount === 0) {
+      tip = '今天还没吃蔬菜或水果';
+    } else {
+      tip = '结构接近目标，继续保持';
+    }
+    return { empty: false, own, goal, vegCount, tip };
+  }
+
+  function renderDietStructure() {
+    const body = $('#dietStructureBody');
+    if (!body) return;
+    const data = computeDietStructure(viewDate);
+    if (data.empty) {
+      body.innerHTML = '<p class="structure-empty">记录后查看饮食结构</p>';
+      return;
+    }
+    const vegRow = `
+      <div class="structure-veg">
+        <span class="structure-name">蔬果</span>
+        <span class="structure-veg-count"><b>${data.vegCount}</b> / 5 份</span>
+        <span class="structure-veg-hint">约一碗蔬菜 / 一个水果</span>
+      </div>`;
+    if (!data.own) {
+      // 宏量全为 0 时不渲染三条 0% 进度条，只保留蔬果与提示
+      body.innerHTML = `${vegRow}<p class="structure-tip">${escapeHtml(data.tip)}</p>`;
+      return;
+    }
+    const rows = [
+      { cls: 'is-protein', name: '蛋白质', pct: data.own.protein, goal: data.goal.protein },
+      { cls: 'is-carbs', name: '碳水', pct: data.own.carbs, goal: data.goal.carbs },
+      { cls: 'is-fat', name: '脂肪', pct: data.own.fat, goal: data.goal.fat }
+    ];
+    const energyHtml = rows.map((row) => `
+        <div class="structure-row ${row.cls}">
+          <span class="structure-name">${row.name}</span>
+          <span class="structure-track"><span class="structure-fill" style="width:${row.pct}%"></span></span>
+          <span class="structure-pct"><b>${row.pct}%</b><i>目标 ${row.goal}%</i></span>
+        </div>`).join('');
+    body.innerHTML = `
+      <div class="structure-energy">${energyHtml}</div>
+      ${vegRow}
+      <p class="structure-tip">${escapeHtml(data.tip)}</p>`;
   }
 
   // foodUsage 兜底：形如 { 名字: { count, last } }，非法条目直接丢弃，计数封顶 999
@@ -2999,6 +3656,30 @@ const saveGoal = async () => {
     return list.slice(0, 200);
   }
 
+  // 「我的」自定义食物兜底：结构与 FOODS 一致，非法条目直接丢弃，tag 固定「我的」，
+  // 封顶 30 条防存储膨胀；旧数据没有 customFoods 字段时按空数组处理，不报错
+  function normalizeCustomFoods(value) {
+    if (!Array.isArray(value)) return [];
+    const list = [];
+    value.forEach((food) => {
+      if (!food || typeof food !== 'object') return;
+      const name = String(food.name || '').trim();
+      const kcal = Number(food.kcal);
+      if (!name || !Number.isFinite(kcal) || kcal <= 0) return;
+      list.push({
+        name,
+        emoji: String(food.emoji || '🍽️'),
+        kcal: Math.round(kcal),
+        portion: String(food.portion || '').trim() || '1 份',
+        tag: '我的',
+        protein: Math.max(0, Math.round((Number(food.protein) || 0) * 10) / 10),
+        carbs: Math.max(0, Math.round((Number(food.carbs) || 0) * 10) / 10),
+        fat: Math.max(0, Math.round((Number(food.fat) || 0) * 10) / 10)
+      });
+    });
+    return list.slice(0, 30);
+  }
+
   const QUICK_FILTERS = {
     all: { label: '全部' },
     often: { label: '常吃', empty: '多记几次，这里会出现你最常吃的食物' },
@@ -3007,9 +3688,19 @@ const saveGoal = async () => {
   };
   const QUICK_LIMIT = 8;
 
+  // 食物库 + 「我的」自定义食物的合并视图：搜索、分类筛选、收藏、常吃/最近都基于它，
+  // 避免两套渲染；重名保护在保存时做（findFood 只按名字精确匹配）
+  function allFoods() {
+    return FOODS.concat(normalizeCustomFoods(state.customFoods));
+  }
+
+  function findFood(name) {
+    return allFoods().find((food) => food.name === name) || null;
+  }
+
   // 每次添加食物库里的食物时记一次使用；计数封顶 999，撤销不回滚（记过就算）
   function recordFoodUsage(name) {
-    if (!FOODS.some((food) => food.name === name)) return;
+    if (!allFoods().some((food) => food.name === name)) return;
     state.foodUsage = normalizeFoodUsage(state.foodUsage);
     const entry = state.foodUsage[name] || { count: 0 };
     state.foodUsage[name] = {
@@ -3021,7 +3712,7 @@ const saveGoal = async () => {
   // 切换食物收藏：只存名字不存整条对象；示例模式下与记录一样拦截写入
   function toggleFavoriteFood(name) {
     if (guardDemoWrite()) return;
-    if (!FOODS.some((food) => food.name === name)) return;
+    if (!findFood(name)) return;
     state.favoriteFoods = normalizeFavoriteFoods(state.favoriteFoods);
     const index = state.favoriteFoods.indexOf(name);
     if (index >= 0) {
@@ -3035,20 +3726,40 @@ const saveGoal = async () => {
     renderFoodGrid();
   }
 
+  // 删除「我的」自定义食物：只从库里移除；已记录的条目存的是副本数据，不受影响
+  async function deleteCustomFood(name) {
+    if (guardDemoWrite()) return;
+    const list = normalizeCustomFoods(state.customFoods);
+    const index = list.findIndex((food) => food.name === name);
+    if (index < 0) return;
+    const confirmed = await showConfirmDialog({
+      title: `删除「${name}」？`,
+      message: '只从「我的」食物库移除这条自定义食物，之前记录的饮食条目不受影响。',
+      confirmText: '删除'
+    });
+    if (!confirmed) return;
+    list.splice(index, 1);
+    state.customFoods = list;
+    saveState();
+    renderFoodGrid();
+    showToast(`已删除自定义食物 ${name}`);
+  }
+
   // 快捷分组的候选集：先取分组（常吃按次数、最近按时间，各取前 8；
   // 收藏按收藏时间倒序且不截断），再由 renderFoodGrid 套搜索与分类 chip 过滤，三者取交集
   function foodQuickCandidates() {
+    const foods = allFoods();
     if (quickFilter === 'favorite') {
       // 数组顺序即收藏顺序，倒序后最新收藏排最前；食物下架/改名时"找不到就不显示"
       return normalizeFavoriteFoods(state.favoriteFoods)
         .slice()
         .reverse()
-        .map((name) => FOODS.find((food) => food.name === name))
+        .map((name) => foods.find((food) => food.name === name))
         .filter(Boolean);
     }
-    if (quickFilter !== 'often' && quickFilter !== 'recent') return FOODS;
+    if (quickFilter !== 'often' && quickFilter !== 'recent') return foods;
     const usage = normalizeFoodUsage(state.foodUsage);
-    const used = FOODS.filter((food) => usage[food.name] && usage[food.name].count > 0);
+    const used = foods.filter((food) => usage[food.name] && usage[food.name].count > 0);
     const byLastDesc = (a, b) => String(usage[b.name].last || '').localeCompare(String(usage[a.name].last || ''));
     if (quickFilter === 'recent') {
       return used.sort(byLastDesc).slice(0, QUICK_LIMIT);
@@ -3082,17 +3793,24 @@ const saveGoal = async () => {
     grid.innerHTML = items
       .map((food) => {
         const isFav = favSet.has(food.name);
+        const name = escapeHtml(food.name);
+        // 「我的」自定义食物多一个删除入口（二次确认在 deleteCustomFood 里）；星标、份量面板、常吃/最近计数与库内食物一致
+        const delButton = food.tag === '我的'
+          ? `<button class="food-del" type="button" data-name="${name}"
+              aria-label="删除自定义食物 ${name}">×</button>`
+          : '';
         return `
         <div class="food-item">
-          <span class="food-emoji">${food.emoji}</span>
+          <span class="food-emoji">${escapeHtml(food.emoji)}</span>
           <div class="food-info">
-            <strong>${food.name}</strong>
-            <small>${food.portion} · ${food.kcal} kcal</small>
+            <strong>${name}</strong>
+            <small>${escapeHtml(food.portion)} · ${food.kcal} kcal</small>
           </div>
-          <button class="food-fav${isFav ? ' active' : ''}" type="button" data-name="${food.name}"
-            aria-pressed="${isFav}" aria-label="${isFav ? '取消收藏' : '收藏'} ${food.name}">${isFav ? '★' : '☆'}</button>
-          <button class="food-add" type="button" data-name="${food.name}"
-            aria-label="添加 ${food.name}">+</button>
+          <button class="food-fav${isFav ? ' active' : ''}" type="button" data-name="${name}"
+            aria-pressed="${isFav}" aria-label="${isFav ? '取消收藏' : '收藏'} ${name}">${isFav ? '★' : '☆'}</button>
+          <button class="food-add" type="button" data-name="${name}"
+            aria-label="添加 ${name}">+</button>
+          ${delButton}
         </div>`;
       })
       .join('');
@@ -3296,6 +4014,9 @@ const saveGoal = async () => {
       fat: Math.round(base.fat * 10) / 10
     };
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    // 只在记录「今天」时按当前时间判断是否处于禁食窗口；历史补记不追加标记
+    const fastingNow = key === dateKey() ? fastingStatusAt() : null;
+    const inFastingWindow = Boolean(fastingNow && fastingNow.enabled && fastingNow.fasting);
     list.push({
       id,
       name: item.name,
@@ -3313,6 +4034,7 @@ const saveGoal = async () => {
       fat: scaled.fat,
       portion: options.portionText || item.portion || '1 份',
       mealType: type.key,
+      ...(inFastingWindow ? { fasting: true } : {}),
       time: `${pad(now.getHours())}:${pad(now.getMinutes())}`
     });
     state.meals[key] = list;
@@ -3320,7 +4042,8 @@ const saveGoal = async () => {
     saveState();
     renderDiet();
     const dayPrefix = key === dateKey() ? '' : `${shortDateLabel(key)} `;
-    showToast(`已添加到${dayPrefix}${type.name}「${item.name}」`, {
+    const fastWarning = inFastingWindow ? '当前在禁食窗口内，稍后再吃？' : '';
+    showToast(`已添加到${dayPrefix}${type.name}「${item.name}」${fastWarning ? `。${fastWarning}` : ''}`, {
       actionText: '撤销',
       onAction: () => undoMeal(key, id)
     });
@@ -3473,6 +4196,687 @@ const saveGoal = async () => {
     });
   }
 
+  /* ------------------------------------------------------------------------
+     今日推荐餐单（T-010）：按目标热量与蛋白目标自动配一日四餐。
+     随机直接走 Math.random，测试用固定种子替换全局即可复现；
+     生成不写库，只有「加入」按钮落盘，关闭面板零写入。
+     ------------------------------------------------------------------------ */
+
+  // 热量与蛋白的餐段分配比例（按目标值，不含运动回补）
+  const MEAL_PLAN_RATIOS = {
+    breakfast: { kcal: 0.25, protein: 0.25 },
+    lunch: { kcal: 0.35, protein: 0.3 },
+    dinner: { kcal: 0.3, protein: 0.3 },
+    snack: { kcal: 0.1, protein: 0.15 }
+  };
+  // 总账指标：热量偏差 ≤10%、蛋白 ≥85%；重试仍不达标放宽到 15% 并在面板标注「估算方案」
+  const MEAL_PLAN_STRICT_KCAL = 0.1;
+  const MEAL_PLAN_LOOSE_KCAL = 0.15;
+  const MEAL_PLAN_PROTEIN_RATE = 0.85;
+  const MEAL_PLAN_TRIES = 20;
+
+  let mealPlanState = null;
+  let mealPlanEscHandler = null;
+  let mealPlanCloseTimer = null;
+
+  function mealPlanRandomPick(pool, rng) {
+    return pool[Math.floor(rng() * pool.length)];
+  }
+
+  // 蛋白类抽取：蛋白高、脂肪低的权重更大，保证全天蛋白够得着目标
+  function mealPlanPickProtein(pool, rng) {
+    const weights = pool.map((food) => Math.max(0.2, (Number(food.protein) || 0) - (Number(food.fat) || 0)));
+    const total = weights.reduce((sum, weight) => sum + weight, 0);
+    let roll = rng() * total;
+    for (let i = 0; i < pool.length; i += 1) {
+      roll -= weights[i];
+      if (roll <= 0) return pool[i];
+    }
+    return pool[pool.length - 1];
+  }
+
+  // 按四类结构拼一版方案；主餐凑不齐类时返回 null（视为无法生成）。
+  // 主餐固定「蛋白质 / 碳水 / 蔬菜或水果 / 脂肪」各 1 项，加餐 1-2 项；全天同一食物最多出现 1 次。
+  function buildMealPlanOnce(target, proteinGoal, rng) {
+    const foods = allFoods();
+    const pools = {
+      protein: foods.filter((food) => food.tag === '蛋白质'),
+      carb: foods.filter((food) => food.tag === '碳水'),
+      veg: foods.filter((food) => food.tag === '蔬菜' || food.tag === '水果'),
+      fat: foods.filter((food) => food.tag === '脂肪')
+    };
+    const used = new Set();
+    const meals = [];
+    for (const type of MEAL_TYPES) {
+      const ratio = MEAL_PLAN_RATIOS[type.key];
+      const items = [];
+      if (type.key !== 'snack') {
+        const groups = [
+          { pool: pools.protein.filter((food) => !used.has(food.name)), pick: mealPlanPickProtein },
+          { pool: pools.carb.filter((food) => !used.has(food.name)), pick: mealPlanRandomPick },
+          { pool: pools.veg.filter((food) => !used.has(food.name)), pick: mealPlanRandomPick },
+          { pool: pools.fat.filter((food) => !used.has(food.name)), pick: mealPlanRandomPick }
+        ];
+        for (const group of groups) {
+          if (!group.pool.length) return null;
+          const food = group.pick(group.pool, rng);
+          used.add(food.name);
+          items.push(food);
+        }
+      } else {
+        // 加餐固定 2 项（验收「每段 2–4 项」）：第一项限在餐段预算 7 成内给第二项留空间，
+        // 第二项只要求不与全天重复，热量偏差由总账重试兜底
+        const snackPool = [...pools.veg, ...pools.fat, ...pools.protein]
+          .filter((food) => !used.has(food.name));
+        const snackBudget = target * ratio.kcal;
+        const firstPool = snackPool.filter((food) => (Number(food.kcal) || 0) <= snackBudget * 0.7);
+        if (!firstPool.length || snackPool.length < 2) return null;
+        const first = mealPlanRandomPick(firstPool, rng);
+        used.add(first.name);
+        items.push(first);
+        const secondPool = snackPool.filter((food) => food.name !== first.name);
+        const second = mealPlanRandomPick(secondPool, rng);
+        used.add(second.name);
+        items.push(second);
+      }
+      meals.push({ key: type.key, items });
+    }
+    const totals = meals.reduce((acc, meal) => {
+      meal.items.forEach((food) => {
+        acc.kcal += Number(food.kcal) || 0;
+        acc.protein += Number(food.protein) || 0;
+        acc.carbs += Number(food.carbs) || 0;
+        acc.fat += Number(food.fat) || 0;
+      });
+      return acc;
+    }, { kcal: 0, protein: 0, carbs: 0, fat: 0 });
+    return {
+      meals,
+      kcal: Math.round(totals.kcal),
+      protein: Math.round(totals.protein * 10) / 10,
+      carbs: Math.round(totals.carbs * 10) / 10,
+      fat: Math.round(totals.fat * 10) / 10
+    };
+  }
+
+  // 评分：蛋白缺口权重更高，其次热量偏差；分低者优先
+  function mealPlanScore(plan, target, proteinGoal) {
+    const kcalDev = Math.abs(plan.kcal - target) / target;
+    const proteinFloor = proteinGoal * MEAL_PLAN_PROTEIN_RATE;
+    const proteinGap = Math.max(0, proteinFloor - plan.protein) / proteinFloor;
+    return kcalDev + proteinGap * 2;
+  }
+
+  // 先算总账，不达标重抽（最多 20 次）取最优；loose=true 时面板标注「估算方案」
+  function generateMealPlan() {
+    const target = Number(state.target) || 0;
+    const metrics = computeMetrics(state.profile);
+    const proteinGoal = metrics ? metrics.protein : 0;
+    if (!(target > 0) || !(proteinGoal > 0)) return null;
+    let best = null;
+    let bestScore = Infinity;
+    for (let attempt = 0; attempt < MEAL_PLAN_TRIES; attempt += 1) {
+      const plan = buildMealPlanOnce(target, proteinGoal, Math.random);
+      if (!plan) return null; // 类结构凑不出，重试也无意义
+      const score = mealPlanScore(plan, target, proteinGoal);
+      const kcalDev = Math.abs(plan.kcal - target) / target;
+      if (score < bestScore) {
+        best = plan;
+        bestScore = score;
+      }
+      if (kcalDev <= MEAL_PLAN_STRICT_KCAL
+        && plan.protein >= proteinGoal * MEAL_PLAN_PROTEIN_RATE) {
+        best = plan;
+        break;
+      }
+    }
+    if (!best) return null;
+    const kcalDev = Math.abs(best.kcal - target) / target;
+    const proteinOk = best.protein >= proteinGoal * MEAL_PLAN_PROTEIN_RATE;
+    return {
+      plan: best,
+      target,
+      proteinGoal,
+      loose: !(kcalDev <= MEAL_PLAN_STRICT_KCAL && proteinOk)
+    };
+  }
+
+  // 换一换的方案签名：按食物名多重集合比较，忽略顺序
+  function mealPlanFoodSignature(plan) {
+    return plan.meals
+      .flatMap((meal) => meal.items.map((food) => food.name))
+      .sort()
+      .join('|');
+  }
+
+  function renderMealPlanPanel(result) {
+    const overlay = $('#mealPlanOverlay');
+    const dialog = overlay && overlay.querySelector('.mealplan-dialog');
+    if (!dialog) return;
+    const plan = result.plan;
+    dialog.innerHTML = `
+      <div class="mealplan-head">
+        <div class="mealplan-title" id="mealPlanTitle">
+          <strong>今日推荐</strong>
+          <small>按你的目标自动搭配 · 份量统一 1 份</small>
+        </div>
+        ${result.loose ? '<span class="pill pill-amber">估算方案</span>' : ''}
+        <button class="mealplan-close" type="button" data-mealplan-close aria-label="关闭今日推荐">×</button>
+      </div>
+      <div class="mealplan-summary">
+        <div class="mealplan-summary-row">
+          <span>目标</span>
+          <b>${formatNumber(result.target)} kcal · 蛋白 ${formatGrams(result.proteinGoal)} g</b>
+        </div>
+        <div class="mealplan-summary-row">
+          <span>方案合计</span>
+          <b>${formatNumber(plan.kcal)} kcal · 蛋白 ${formatGrams(plan.protein)} g · 碳水 ${formatGrams(plan.carbs)} g · 脂肪 ${formatGrams(plan.fat)} g</b>
+        </div>
+      </div>
+      ${MEAL_TYPES.map((type) => {
+        const section = plan.meals.find((meal) => meal.key === type.key) || { items: [] };
+        const kcal = section.items.reduce((sum, food) => sum + (Number(food.kcal) || 0), 0);
+        return `
+        <section class="mealplan-section">
+          <div class="mealplan-section-head">
+            <span class="mealplan-section-name">${type.emoji} ${type.name}</span>
+            <small>${formatNumber(kcal)} kcal</small>
+            <button class="mealplan-add-one" type="button" data-mealplan-add="${type.key}">只加入这一餐</button>
+          </div>
+          <ul class="mealplan-items">
+            ${section.items.map((food) => `
+              <li>
+                <span class="mealplan-item-emoji" aria-hidden="true">${escapeHtml(food.emoji || '🍽️')}</span>
+                <strong>${escapeHtml(food.name)}</strong>
+                <small>${escapeHtml(food.portion || '1 份')}</small>
+                <b>${formatNumber(food.kcal)}<i>kcal</i></b>
+              </li>`).join('')}
+          </ul>
+        </section>`;
+      }).join('')}
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" type="button" data-mealplan-reroll>换一换</button>
+        <button class="btn btn-primary" type="button" data-mealplan-add-all>全部加入今日</button>
+      </div>`;
+  }
+
+  function showMealPlanOverlay() {
+    const overlay = $('#mealPlanOverlay');
+    if (!overlay) return;
+    if (mealPlanCloseTimer) {
+      clearTimeout(mealPlanCloseTimer);
+      mealPlanCloseTimer = null;
+    }
+    overlay.hidden = false;
+    document.body.classList.add('modal-open');
+    mealPlanEscHandler = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeMealPlanPanel();
+      }
+    };
+    document.addEventListener('keydown', mealPlanEscHandler);
+    requestAnimationFrame(() => overlay.classList.add('show'));
+  }
+
+  // 关闭面板：不写入任何记录；未加入的方案只在内存里，随面板一起丢弃
+  function closeMealPlanPanel() {
+    const overlay = $('#mealPlanOverlay');
+    if (!overlay) return;
+    mealPlanState = null;
+    overlay.classList.remove('show');
+    if (mealPlanEscHandler) {
+      document.removeEventListener('keydown', mealPlanEscHandler);
+      mealPlanEscHandler = null;
+    }
+    document.body.classList.remove('modal-open');
+    if (mealPlanCloseTimer) clearTimeout(mealPlanCloseTimer);
+    mealPlanCloseTimer = setTimeout(() => { overlay.hidden = true; }, 180);
+  }
+
+  function openMealPlanPanel() {
+    if (guardDemoWrite()) return;
+    if (viewDate !== dateKey()) {
+      showToast('今日推荐仅在查看今天时可用');
+      return;
+    }
+    if (!allFoods().length) {
+      showToast('食物库为空，无法生成');
+      return;
+    }
+    const result = generateMealPlan();
+    if (!result) {
+      showToast('当前食物库无法组成完整餐单');
+      return;
+    }
+    mealPlanState = result;
+    renderMealPlanPanel(result);
+    showMealPlanOverlay();
+  }
+
+  function rerollMealPlan() {
+    if (!mealPlanState) return;
+    const before = mealPlanFoodSignature(mealPlanState.plan);
+    for (let attempt = 0; attempt < MEAL_PLAN_TRIES; attempt += 1) {
+      const next = generateMealPlan();
+      if (!next) {
+        showToast('当前食物库无法组成完整餐单');
+        return;
+      }
+      if (mealPlanFoodSignature(next.plan) !== before) {
+        mealPlanState = next;
+        renderMealPlanPanel(next);
+        return;
+      }
+    }
+    showToast('食物库组合有限，换不出不同方案');
+  }
+
+  // 把方案（或其中一个餐段）写入今天；追加不覆盖，返回写入的 id 数组。
+  // 口径与批量复制一致：不写 foodUsage，避免污染常吃排序。
+  function applyMealPlan(result, typeKey = null) {
+    if (guardDemoWrite()) return null;
+    if (viewDate !== dateKey()) {
+      showToast('今日推荐仅在查看今天时可用');
+      return null;
+    }
+    const key = dateKey();
+    const list = Array.isArray(state.meals[key]) ? state.meals[key] : [];
+    const now = new Date();
+    const time = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    const ids = [];
+    const sections = typeKey
+      ? result.plan.meals.filter((meal) => meal.key === typeKey)
+      : result.plan.meals;
+    sections.forEach((meal) => {
+      meal.items.forEach((food) => {
+        const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        ids.push(id);
+        list.push({
+          id,
+          name: food.name,
+          emoji: food.emoji,
+          kcal: Math.round(Number(food.kcal) || 0),
+          protein: Math.round((Number(food.protein) || 0) * 10) / 10,
+          carbs: Math.round((Number(food.carbs) || 0) * 10) / 10,
+          fat: Math.round((Number(food.fat) || 0) * 10) / 10,
+          portion: food.portion || '1 份',
+          mealType: meal.key,
+          time
+        });
+      });
+    });
+    if (!ids.length) return null;
+    state.meals[key] = list;
+    saveState();
+    renderDiet();
+    return ids;
+  }
+
+  // 撤销本次加入：按 id 数组整批删除（与批量复制同一手法，文案区分场景）
+  function undoPlanMeals(key, ids) {
+    if (!Array.isArray(ids) || !ids.length) return;
+    const idSet = new Set(ids);
+    const list = Array.isArray(state.meals[key]) ? state.meals[key] : [];
+    const next = list.filter((meal) => !idSet.has(meal.id));
+    if (next.length === list.length) return;
+    state.meals[key] = next;
+    saveState();
+    renderDiet();
+    showToast('已撤销本次加入');
+  }
+
+  function addMealPlanSection(typeKey) {
+    if (!mealPlanState) return;
+    const ids = applyMealPlan(mealPlanState, typeKey);
+    if (!ids || !ids.length) return;
+    const type = MEAL_TYPES.find((item) => item.key === typeKey);
+    closeMealPlanPanel();
+    showToast(`已加入 ${ids.length} 条${type ? type.name : ''}记录`, {
+      actionText: '撤销',
+      onAction: () => undoPlanMeals(dateKey(), ids)
+    });
+  }
+
+  function addMealPlanAll() {
+    if (!mealPlanState) return;
+    const ids = applyMealPlan(mealPlanState, null);
+    if (!ids || !ids.length) return;
+    closeMealPlanPanel();
+    showToast(`已加入 ${ids.length} 条记录`, {
+      actionText: '撤销',
+      onAction: () => undoPlanMeals(dateKey(), ids)
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     估算一顿（T-016）：外卖 / 快餐 / 火锅 / 烧烤 / 聚餐 / 自助。
+     数据全部内置，不联网、不写 FOODS、不进常吃/最近/收藏统计；
+     写入记录带 estimate: true，清单显示「估算」标记。
+     每道菜：name / emoji / unit / kcalLow / kcalHigh / protein / carbs / fat（按 1 份）；
+     低/高值围绕中位值上下浮动（约 ±15%），跨度在 ±25% 内。
+     ------------------------------------------------------------------------ */
+
+  const ESTIMATE_SCENES = {
+    takeout: {
+      label: '外卖',
+      items: [
+        { name: '黄焖鸡米饭', emoji: '🍗', unit: '1 份', kcalLow: 510, kcalHigh: 690, protein: 32, carbs: 65, fat: 22 },
+        { name: '麻辣香锅', emoji: '🌶️', unit: '1 份', kcalLow: 595, kcalHigh: 805, protein: 28, carbs: 55, fat: 36 },
+        { name: '螺蛳粉', emoji: '🍜', unit: '1 碗', kcalLow: 468, kcalHigh: 632, protein: 18, carbs: 75, fat: 18 },
+        { name: '炸鸡桶', emoji: '🍗', unit: '1 份', kcalLow: 408, kcalHigh: 552, protein: 26, carbs: 20, fat: 32 },
+        { name: '麻辣烫', emoji: '🍲', unit: '1 碗', kcalLow: 357, kcalHigh: 483, protein: 22, carbs: 35, fat: 20 },
+        { name: '黄焖排骨饭', emoji: '🍖', unit: '1 份', kcalLow: 553, kcalHigh: 747, protein: 28, carbs: 62, fat: 30 },
+        { name: '卤肉饭', emoji: '🍚', unit: '1 份', kcalLow: 442, kcalHigh: 598, protein: 20, carbs: 65, fat: 20 },
+        { name: '酸菜鱼米饭', emoji: '🐟', unit: '1 份', kcalLow: 493, kcalHigh: 667, protein: 34, carbs: 58, fat: 20 },
+        { name: '奶茶（大杯）', emoji: '🥤', unit: '1 杯', kcalLow: 357, kcalHigh: 483, protein: 6, carbs: 70, fat: 12 }
+      ]
+    },
+    fastfood: {
+      label: '快餐',
+      items: [
+        { name: '汉堡套餐', emoji: '🍔', unit: '1 份', kcalLow: 638, kcalHigh: 862, protein: 28, carbs: 90, fat: 30 },
+        { name: '炸鸡腿堡', emoji: '🍔', unit: '1 个', kcalLow: 425, kcalHigh: 575, protein: 24, carbs: 45, fat: 24 },
+        { name: '薯条（中份）', emoji: '🍟', unit: '1 份', kcalLow: 272, kcalHigh: 368, protein: 4, carbs: 42, fat: 15 },
+        { name: '可乐（中杯）', emoji: '🥤', unit: '1 杯', kcalLow: 153, kcalHigh: 207, protein: 0, carbs: 45, fat: 0 },
+        { name: '鸡肉卷', emoji: '🌯', unit: '1 个', kcalLow: 323, kcalHigh: 437, protein: 18, carbs: 40, fat: 15 },
+        { name: '鸡块（6 块）', emoji: '🍗', unit: '1 份', kcalLow: 238, kcalHigh: 322, protein: 15, carbs: 18, fat: 16 },
+        { name: '牛肉汉堡', emoji: '🍔', unit: '1 个', kcalLow: 442, kcalHigh: 598, protein: 26, carbs: 48, fat: 24 },
+        { name: '鸡米花（中份）', emoji: '🍗', unit: '1 份', kcalLow: 298, kcalHigh: 402, protein: 18, carbs: 25, fat: 20 },
+        { name: '蛋挞', emoji: '🥧', unit: '1 个', kcalLow: 170, kcalHigh: 230, protein: 4, carbs: 22, fat: 11 }
+      ]
+    },
+    hotpot: {
+      label: '火锅',
+      items: [
+        { name: '麻辣锅底（一人份）', emoji: '🌶️', unit: '1 份', kcalLow: 298, kcalHigh: 402, protein: 6, carbs: 10, fat: 33 },
+        { name: '毛肚', emoji: '🍢', unit: '1 盘', kcalLow: 102, kcalHigh: 138, protein: 18, carbs: 3, fat: 4 },
+        { name: '肥牛卷', emoji: '🥩', unit: '1 盘', kcalLow: 255, kcalHigh: 345, protein: 20, carbs: 2, fat: 24 },
+        { name: '虾滑', emoji: '🦐', unit: '1 份', kcalLow: 153, kcalHigh: 207, protein: 18, carbs: 8, fat: 8 },
+        { name: '鸭血', emoji: '🍢', unit: '1 盘', kcalLow: 77, kcalHigh: 103, protein: 12, carbs: 2, fat: 3 },
+        { name: '宽粉', emoji: '🍜', unit: '1 份', kcalLow: 187, kcalHigh: 253, protein: 2, carbs: 48, fat: 1 },
+        { name: '菌菇拼盘', emoji: '🍄', unit: '1 盘', kcalLow: 85, kcalHigh: 115, protein: 4, carbs: 16, fat: 2 },
+        { name: '麻酱蘸料', emoji: '🥣', unit: '1 碗', kcalLow: 204, kcalHigh: 276, protein: 5, carbs: 8, fat: 22 },
+        { name: '肥羊卷', emoji: '🥩', unit: '1 盘', kcalLow: 272, kcalHigh: 368, protein: 19, carbs: 2, fat: 26 }
+      ]
+    },
+    bbq: {
+      label: '烧烤',
+      items: [
+        { name: '羊肉串（5 串）', emoji: '🍢', unit: '1 份', kcalLow: 255, kcalHigh: 345, protein: 25, carbs: 3, fat: 21 },
+        { name: '烤鸡翅（3 个）', emoji: '🍗', unit: '1 份', kcalLow: 221, kcalHigh: 299, protein: 21, carbs: 2, fat: 18 },
+        { name: '烤茄子', emoji: '🍆', unit: '1 份', kcalLow: 187, kcalHigh: 253, protein: 4, carbs: 18, fat: 15 },
+        { name: '烤韭菜', emoji: '🌿', unit: '1 份', kcalLow: 77, kcalHigh: 103, protein: 5, carbs: 8, fat: 5 },
+        { name: '烤生蚝（3 个）', emoji: '🦪', unit: '1 份', kcalLow: 128, kcalHigh: 172, protein: 14, carbs: 4, fat: 8 },
+        { name: '烤玉米', emoji: '🌽', unit: '1 根', kcalLow: 153, kcalHigh: 207, protein: 4, carbs: 34, fat: 3 },
+        { name: '烤鱼（半条）', emoji: '🐟', unit: '1 份', kcalLow: 357, kcalHigh: 483, protein: 40, carbs: 6, fat: 26 },
+        { name: '烤五花肉', emoji: '🥓', unit: '1 份', kcalLow: 323, kcalHigh: 437, protein: 18, carbs: 2, fat: 33 },
+        { name: '烤馒头片（4 片）', emoji: '🍞', unit: '1 份', kcalLow: 170, kcalHigh: 230, protein: 6, carbs: 30, fat: 6 }
+      ]
+    },
+    gathering: {
+      label: '聚餐',
+      items: [
+        { name: '红烧肉', emoji: '🥩', unit: '1 份', kcalLow: 323, kcalHigh: 437, protein: 15, carbs: 8, fat: 32 },
+        { name: '糖醋里脊', emoji: '🍖', unit: '1 份', kcalLow: 281, kcalHigh: 379, protein: 18, carbs: 28, fat: 16 },
+        { name: '清蒸鱼', emoji: '🐟', unit: '1 份', kcalLow: 187, kcalHigh: 253, protein: 30, carbs: 2, fat: 10 },
+        { name: '宫保鸡丁', emoji: '🍗', unit: '1 份', kcalLow: 238, kcalHigh: 322, protein: 20, carbs: 12, fat: 17 },
+        { name: '干煸豆角', emoji: '🥬', unit: '1 份', kcalLow: 153, kcalHigh: 207, protein: 5, carbs: 12, fat: 12 },
+        { name: '米饭（1 碗）', emoji: '🍚', unit: '1 碗', kcalLow: 196, kcalHigh: 264, protein: 5, carbs: 50, fat: 1 },
+        { name: '酸辣汤', emoji: '🥣', unit: '1 碗', kcalLow: 85, kcalHigh: 115, protein: 5, carbs: 10, fat: 4 },
+        { name: '水煮牛肉', emoji: '🌶️', unit: '1 份', kcalLow: 357, kcalHigh: 483, protein: 30, carbs: 12, fat: 28 },
+        { name: '蒜蓉西兰花', emoji: '🥦', unit: '1 份', kcalLow: 77, kcalHigh: 103, protein: 5, carbs: 7, fat: 5 }
+      ]
+    },
+    buffet: {
+      label: '自助',
+      items: [
+        { name: '自助餐一盘（综合）', emoji: '🍽️', unit: '1 盘', kcalLow: 595, kcalHigh: 805, protein: 35, carbs: 60, fat: 33 },
+        { name: '烤肉拼盘', emoji: '🥩', unit: '1 盘', kcalLow: 408, kcalHigh: 552, protein: 35, carbs: 5, fat: 36 },
+        { name: '生鱼片', emoji: '🐟', unit: '1 盘', kcalLow: 153, kcalHigh: 207, protein: 28, carbs: 6, fat: 4 },
+        { name: '披萨（2 块）', emoji: '🍕', unit: '1 份', kcalLow: 425, kcalHigh: 575, protein: 20, carbs: 55, fat: 22 },
+        { name: '意面', emoji: '🍝', unit: '1 份', kcalLow: 357, kcalHigh: 483, protein: 14, carbs: 70, fat: 10 },
+        { name: '甜品蛋糕', emoji: '🍰', unit: '1 块', kcalLow: 272, kcalHigh: 368, protein: 4, carbs: 40, fat: 15 },
+        { name: '冰淇淋（2 球）', emoji: '🍦', unit: '1 份', kcalLow: 204, kcalHigh: 276, protein: 4, carbs: 28, fat: 12 },
+        { name: '水果拼盘', emoji: '🍉', unit: '1 盘', kcalLow: 102, kcalHigh: 138, protein: 2, carbs: 28, fat: 1 },
+        { name: '蔬菜沙拉', emoji: '🥗', unit: '1 碗', kcalLow: 128, kcalHigh: 172, protein: 6, carbs: 12, fat: 8 }
+      ]
+    }
+  };
+
+  const ESTIMATE_PORTIONS = [0.5, 1, 1.5, 2];
+
+  let estimateState = null;
+  let estimateEscHandler = null;
+  let estimateCloseTimer = null;
+
+  function estimateScene(key) {
+    return ESTIMATE_SCENES[key] || ESTIMATE_SCENES.takeout;
+  }
+
+  // 中位热量：区间低高值的中间点，四舍五入到个位；面板与写入共用这一口径
+  function estimateMidKcal(item) {
+    return Math.round((Number(item.kcalLow) + Number(item.kcalHigh)) / 2);
+  }
+
+  // unit 形如「1 份」「1 碗」，份量文案里去掉前面的「1」
+  function estimateUnitText(item) {
+    return String(item.unit || '1 份').replace(/^1\s*/, '') || '份';
+  }
+
+  function estimateRound1(value) {
+    return Math.round((Number(value) || 0) * 10) / 10;
+  }
+
+  // 选中菜品 × 份量的合计。热量逐项取整后求和（与写入的每条记录同值），
+  // 保证「记录热量之和 = 面板中位热量」，不会出现取整误差累积。
+  function estimateTotals() {
+    const scene = estimateScene(estimateState.scene);
+    const total = { count: 0, low: 0, mid: 0, high: 0, protein: 0, carbs: 0, fat: 0 };
+    scene.items.forEach((item) => {
+      const portion = Number(estimateState.selected[item.name]) || 0;
+      if (!(portion > 0)) return;
+      total.count += 1;
+      total.low += Math.round(Number(item.kcalLow) * portion);
+      total.mid += Math.round(estimateMidKcal(item) * portion);
+      total.high += Math.round(Number(item.kcalHigh) * portion);
+      total.protein += estimateRound1(Number(item.protein) * portion);
+      total.carbs += estimateRound1(Number(item.carbs) * portion);
+      total.fat += estimateRound1(Number(item.fat) * portion);
+    });
+    total.protein = estimateRound1(total.protein);
+    total.carbs = estimateRound1(total.carbs);
+    total.fat = estimateRound1(total.fat);
+    return total;
+  }
+
+  function renderEstimatePanel() {
+    const overlay = $('#estimateOverlay');
+    const dialog = overlay && overlay.querySelector('.estimate-dialog');
+    if (!dialog || !estimateState) return;
+    const scene = estimateScene(estimateState.scene);
+    const selected = estimateState.selected;
+    const totals = estimateTotals();
+    const scrollTop = dialog.scrollTop;
+    const scenesHtml = Object.keys(ESTIMATE_SCENES).map((key) => `
+      <button class="chip${key === estimateState.scene ? ' active' : ''}" type="button"
+        data-estimate-scene="${key}">${ESTIMATE_SCENES[key].label}</button>`).join('');
+    const itemsHtml = scene.items.map((item) => {
+      const portion = Number(selected[item.name]) || 0;
+      const on = portion > 0;
+      const name = escapeHtml(item.name);
+      return `
+        <div class="estimate-item${on ? ' is-selected' : ''}">
+          <button class="estimate-item-main" type="button" data-estimate-toggle="${name}"
+            aria-pressed="${on}" aria-label="${on ? '取消选择' : '选择'}${name}">
+            <span class="estimate-emoji" aria-hidden="true">${escapeHtml(item.emoji || '🍽️')}</span>
+            <span class="estimate-item-info">
+              <strong>${name}</strong>
+              <small>约 ${formatNumber(estimateMidKcal(item))} kcal · ${escapeHtml(item.unit || '1 份')}</small>
+            </span>
+            <span class="estimate-check" aria-hidden="true">${on ? '✓' : ''}</span>
+          </button>
+          <div class="estimate-portions" role="group" aria-label="${name}份量">
+            ${ESTIMATE_PORTIONS.map((value) => `
+              <button class="estimate-portion${on && portion === value ? ' active' : ''}" type="button"
+                data-estimate-portion="${name}" data-portion="${value}"
+                aria-pressed="${on && portion === value}">${formatMultiplier(value)}</button>`).join('')}
+          </div>
+        </div>`;
+    }).join('');
+    const summaryHtml = totals.count
+      ? `
+        <div class="estimate-summary-row">
+          <span>热量区间</span>
+          <b>${formatNumber(totals.low)} – ${formatNumber(totals.high)} kcal</b>
+        </div>
+        <div class="estimate-summary-row">
+          <span>中位热量</span>
+          <b>${formatNumber(totals.mid)} kcal</b>
+        </div>
+        <div class="estimate-summary-row">
+          <span>宏量估算</span>
+          <b>蛋白 ${formatGrams(totals.protein)} g · 碳水 ${formatGrams(totals.carbs)} g
+            · 脂肪 ${formatGrams(totals.fat)} g</b>
+        </div>
+        <small class="estimate-summary-note">已选 ${totals.count} 道 · 按区间中位值记录，实际热量会有波动</small>`
+      : '<p class="estimate-summary-empty">还没选菜品。点菜名选中，再调份量。</p>';
+    dialog.innerHTML = `
+      <div class="estimate-head">
+        <div class="estimate-title" id="estimateTitle">
+          <strong>估算一顿</strong>
+          <small>按就餐场景取区间中位值，记下大致热量</small>
+        </div>
+        <button class="mealplan-close" type="button" data-estimate-close aria-label="关闭估算一顿">×</button>
+      </div>
+      <div class="filter-chips estimate-scenes" role="group" aria-label="选择就餐场景">${scenesHtml}</div>
+      <div class="estimate-items">${itemsHtml}</div>
+      <div class="estimate-summary" aria-live="polite">${summaryHtml}</div>
+      <div class="estimate-footer">
+        <span class="estimate-footer-label">记录到</span>
+        <div class="filter-chips estimate-meal-chips" role="group" aria-label="选择餐次">
+          ${MEAL_TYPES.map((type) => `
+            <button class="chip${estimateState.mealType === type.key ? ' active' : ''}" type="button"
+              data-estimate-meal="${type.key}">${type.name}</button>`).join('')}
+        </div>
+      </div>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" type="button" data-estimate-cancel>取消</button>
+        <button class="btn btn-primary" type="button" data-estimate-add>加入记录</button>
+      </div>`;
+    dialog.scrollTop = scrollTop;
+  }
+
+  function showEstimateOverlay() {
+    const overlay = $('#estimateOverlay');
+    if (!overlay) return;
+    if (estimateCloseTimer) {
+      clearTimeout(estimateCloseTimer);
+      estimateCloseTimer = null;
+    }
+    overlay.hidden = false;
+    document.body.classList.add('modal-open');
+    estimateEscHandler = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeEstimatePanel();
+      }
+    };
+    document.addEventListener('keydown', estimateEscHandler);
+    requestAnimationFrame(() => overlay.classList.add('show'));
+  }
+
+  // 关闭面板：不写入任何记录；未点「加入记录」的选择随面板丢弃
+  function closeEstimatePanel() {
+    const overlay = $('#estimateOverlay');
+    if (!overlay) return;
+    estimateState = null;
+    overlay.classList.remove('show');
+    if (estimateEscHandler) {
+      document.removeEventListener('keydown', estimateEscHandler);
+      estimateEscHandler = null;
+    }
+    document.body.classList.remove('modal-open');
+    if (estimateCloseTimer) clearTimeout(estimateCloseTimer);
+    estimateCloseTimer = setTimeout(() => { overlay.hidden = true; }, 180);
+  }
+
+  function openEstimatePanel() {
+    if (guardDemoWrite()) return;
+    const overlay = $('#estimateOverlay');
+    if (!overlay) return;
+    estimateState = {
+      scene: Object.keys(ESTIMATE_SCENES)[0],
+      selected: {},
+      mealType: currentMealType()
+    };
+    renderEstimatePanel();
+    showEstimateOverlay();
+  }
+
+  // 加入记录：写入当前查看日期（今天或历史补记），每条菜一道记录；
+  // 不调用 recordFoodUsage——估算菜不进入常吃/最近统计。
+  function applyEstimateMeals() {
+    if (guardDemoWrite()) return null;
+    if (!estimateState) return null;
+    const scene = estimateScene(estimateState.scene);
+    const picks = scene.items.filter((item) => (Number(estimateState.selected[item.name]) || 0) > 0);
+    if (!picks.length) {
+      showToast('先选至少一道菜');
+      return null;
+    }
+    const key = viewDate;
+    const list = Array.isArray(state.meals[key]) ? state.meals[key] : [];
+    const now = new Date();
+    const time = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    const mealType = MEAL_TYPES.some((type) => type.key === estimateState.mealType)
+      ? estimateState.mealType
+      : currentMealType();
+    const ids = [];
+    picks.forEach((item) => {
+      const portion = Number(estimateState.selected[item.name]) || 1;
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      ids.push(id);
+      list.push({
+        id,
+        name: `${scene.label} · ${item.name}`,
+        emoji: item.emoji,
+        kcal: Math.round(estimateMidKcal(item) * portion),
+        protein: estimateRound1(Number(item.protein) * portion),
+        carbs: estimateRound1(Number(item.carbs) * portion),
+        fat: estimateRound1(Number(item.fat) * portion),
+        portion: `约 ${formatMultiplier(portion)} ${estimateUnitText(item)}`,
+        mealType,
+        estimate: true,
+        time
+      });
+    });
+    state.meals[key] = list;
+    saveState();
+    renderDiet();
+    closeEstimatePanel();
+    const type = MEAL_TYPES.find((item) => item.key === mealType);
+    const dayPrefix = key === dateKey() ? '' : `${shortDateLabel(key)} `;
+    showToast(`已按估算加入${dayPrefix}${type ? type.name : ''} ${ids.length} 条记录`, {
+      actionText: '撤销',
+      onAction: () => undoEstimateMeals(key, ids)
+    });
+    return ids;
+  }
+
+  // 撤销本次估算：按 id 数组整批删除（与批量复制/餐单同一手法）
+  function undoEstimateMeals(key, ids) {
+    if (!Array.isArray(ids) || !ids.length) return;
+    const idSet = new Set(ids);
+    const list = Array.isArray(state.meals[key]) ? state.meals[key] : [];
+    const next = list.filter((meal) => !idSet.has(meal.id));
+    if (next.length === list.length) return;
+    state.meals[key] = next;
+    saveState();
+    renderDiet();
+    showToast('已撤销本次估算');
+  }
+
   function initDietPage() {
     // 支持 diet.html?date=YYYY-MM-DD 直接定位到该日；未带参数默认今天
     viewDate = normalizeViewDate(new URLSearchParams(window.location.search).get('date'));
@@ -3489,6 +4893,107 @@ const saveGoal = async () => {
     }
     renderDiet();
     renderFoodGrid();
+
+    // T-011 断食窗口卡片：折叠状态条 + 内联设置面板；每 30 秒刷新状态，页面不可见时停掉
+    const fastingPanel = $('#fastingPanel');
+    const fastingSetupBtn = $('#fastingSetupBtn');
+    const updateFastingEndHint = () => {
+      const startInput = $('#fastingStart');
+      const activeChip = $('#fastingPlanChips .chip.active');
+      const planKey = activeChip ? activeChip.dataset.fastingPlan : FASTING_DEFAULT.plan;
+      const win = fastingWindow(planKey, startInput ? startInput.value : FASTING_DEFAULT.start);
+      const hint = $('#fastingEndHint');
+      if (hint) hint.textContent = `结束时间 ${win.end}${win.crossMidnight ? '（次日）' : ''}`;
+    };
+    const syncFastingForm = () => {
+      const config = normalizeFasting(state.fasting);
+      if ($('#fastingEnabled')) $('#fastingEnabled').checked = config.enabled;
+      if ($('#fastingStart')) $('#fastingStart').value = config.start;
+      $$('#fastingPlanChips .chip').forEach((chip) => {
+        chip.classList.toggle('active', chip.dataset.fastingPlan === config.plan);
+      });
+      updateFastingEndHint();
+    };
+    const setFastingPanelOpen = (open) => {
+      if (!fastingPanel) return;
+      fastingPanel.hidden = !open;
+      if (fastingSetupBtn) fastingSetupBtn.setAttribute('aria-expanded', String(Boolean(open)));
+      if (open) syncFastingForm();
+    };
+    const saveFasting = () => {
+      if (guardDemoWrite()) return;
+      const startInput = $('#fastingStart');
+      const start = startInput ? String(startInput.value || '') : '';
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(start)) {
+        showToast('请选择有效的窗口开始时间');
+        return;
+      }
+      const enabledInput = $('#fastingEnabled');
+      const activeChip = $('#fastingPlanChips .chip.active');
+      const plan = activeChip && FASTING_PLANS[activeChip.dataset.fastingPlan]
+        ? activeChip.dataset.fastingPlan
+        : FASTING_DEFAULT.plan;
+      state.fasting = normalizeFasting({
+        enabled: Boolean(enabledInput && enabledInput.checked),
+        plan,
+        start
+      });
+      saveState();
+      renderFasting();
+      setFastingPanelOpen(false);
+      const win = fastingWindow(state.fasting.plan, state.fasting.start);
+      showToast(state.fasting.enabled
+        ? `断食计划已开启：${win.plan.label}，进食窗口 ${win.start}–${win.crossMidnight ? '次日 ' : ''}${win.end}`
+        : '断食计划已关闭');
+    };
+    const fastingBlock = $('#fastingBlock');
+    if (fastingBlock) {
+      fastingBlock.addEventListener('click', (event) => {
+        if (event.target.closest('#fastingSetupBtn')) {
+          setFastingPanelOpen(Boolean(fastingPanel && fastingPanel.hidden));
+          return;
+        }
+        if (event.target.closest('#fastingCancelBtn')) {
+          setFastingPanelOpen(false);
+          return;
+        }
+        if (event.target.closest('#fastingSaveBtn')) {
+          saveFasting();
+          return;
+        }
+        const planChip = event.target.closest('#fastingPlanChips .chip');
+        if (planChip) {
+          $$('#fastingPlanChips .chip').forEach((chip) => chip.classList.toggle('active', chip === planChip));
+          updateFastingEndHint();
+        }
+      });
+    }
+    const fastingStartInput = $('#fastingStart');
+    if (fastingStartInput) {
+      fastingStartInput.addEventListener('input', updateFastingEndHint);
+      fastingStartInput.addEventListener('change', updateFastingEndHint);
+    }
+
+    let fastingTimer = null;
+    const startFastingTimer = () => {
+      if (fastingTimer) return;
+      fastingTimer = setInterval(renderFasting, 30000);
+    };
+    const stopFastingTimer = () => {
+      if (!fastingTimer) return;
+      clearInterval(fastingTimer);
+      fastingTimer = null;
+    };
+    renderFasting();
+    if (!document.hidden) startFastingTimer();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopFastingTimer();
+      } else {
+        renderFasting();
+        startFastingTimer();
+      }
+    });
 
     $('#mealTabs').addEventListener('click', (event) => {
       const chip = event.target.closest('.chip');
@@ -3532,9 +5037,15 @@ const saveGoal = async () => {
         toggleFavoriteFood(favButton.dataset.name);
         return;
       }
+      // 「我的」自定义食物的删除入口：二次确认后从库中移除，已记录条目不受影响
+      const delButton = event.target.closest('.food-del');
+      if (delButton) {
+        deleteCustomFood(delButton.dataset.name);
+        return;
+      }
       const button = event.target.closest('.food-add');
       if (!button) return;
-      const food = FOODS.find((item) => item.name === button.dataset.name);
+      const food = findFood(button.dataset.name);
       if (!food) return;
       if (button.dataset.longPress === '1') {
         delete button.dataset.longPress;
@@ -3567,7 +5078,7 @@ const saveGoal = async () => {
     foodGrid.addEventListener('pointerdown', (event) => {
       const button = event.target.closest('.food-add');
       if (!button) return;
-      const food = FOODS.find((item) => item.name === button.dataset.name);
+      const food = findFood(button.dataset.name);
       if (!food) return;
       clearTimeout(longPressTimer);
       longPressTimer = setTimeout(() => {
@@ -3642,30 +5153,164 @@ const saveGoal = async () => {
       });
     }
 
-    const addCustom = () => {
+    // 读取并校验自定义食物表单；非法时给出具体提示并返回 null
+    const readCustomForm = () => {
       const name = $('#customName').value.trim();
       const kcal = Number($('#customKcal').value);
+      const protein = $('#customProtein').value.trim() === '' ? 0 : Number($('#customProtein').value);
+      const carbs = $('#customCarbs').value.trim() === '' ? 0 : Number($('#customCarbs').value);
+      const fat = $('#customFat').value.trim() === '' ? 0 : Number($('#customFat').value);
+      const portion = $('#customPortion').value.trim() || '1 份';
       if (!name) {
         showToast('请输入食物名称');
-        return;
+        return null;
       }
-      if (!Number.isFinite(kcal) || kcal <= 0 || kcal > 2000) {
+      if (!Number.isFinite(kcal) || kcal < 1 || kcal > 2000) {
         showToast('请输入 1 - 2000 之间的热量');
+        return null;
+      }
+      const macroValue = (value, label) => {
+        if (!Number.isFinite(value) || value < 0 || value > 500) {
+          showToast(`${label}请填 0 - 500 之间的数值，留空按 0 计`);
+          return null;
+        }
+        return Math.round(value * 10) / 10;
+      };
+      const proteinValue = macroValue(protein, '蛋白质');
+      if (proteinValue === null) return null;
+      const carbsValue = macroValue(carbs, '碳水');
+      if (carbsValue === null) return null;
+      const fatValue = macroValue(fat, '脂肪');
+      if (fatValue === null) return null;
+      return {
+        name,
+        emoji: '🍽️',
+        kcal: Math.round(kcal),
+        portion,
+        tag: '我的',
+        protein: proteinValue,
+        carbs: carbsValue,
+        fat: fatValue
+      };
+    };
+    const clearCustomForm = () => {
+      ['#customName', '#customKcal', '#customProtein', '#customCarbs', '#customFat', '#customPortion']
+        .forEach((selector) => { $(selector).value = ''; });
+    };
+    // 「只加这一次」：行为同旧版「添加」，直接写入当天记录，不进「我的」食物库
+    const addCustomOnce = () => {
+      const food = readCustomForm();
+      if (!food) return;
+      addMeal(food);
+      clearCustomForm();
+    };
+    // 「保存并添加」：重名校验 → 存入 state.customFoods → 写入当天记录 → 刷新「我的」分组
+    const saveAndAddCustom = () => {
+      const food = readCustomForm();
+      if (!food) return;
+      if (findFood(food.name)) {
+        showToast('已有同名食物，换个名字或直接使用它');
         return;
       }
-      addMeal({ name, emoji: '🍽️', kcal, portion: '自定义' });
-      $('#customName').value = '';
-      $('#customKcal').value = '';
+      if (guardDemoWrite()) return;
+      const list = normalizeCustomFoods(state.customFoods);
+      if (list.length >= 30) {
+        showToast('自定义食物最多 30 条，先删掉不用的再保存');
+        return;
+      }
+      list.push(food);
+      state.customFoods = list;
+      saveState();
+      renderFoodGrid();
+      addMeal(food);
+      clearCustomForm();
     };
-    $('#customAddBtn').addEventListener('click', addCustom);
-    ['#customName', '#customKcal'].forEach((selector) => {
-      $(selector).addEventListener('keydown', (event) => {
+    $('#customAddOnceBtn').addEventListener('click', addCustomOnce);
+    $('#customSaveAddBtn').addEventListener('click', saveAndAddCustom);
+    // Enter 触发「只加这一次」，与旧版「添加」的回车行为保持一致
+    $$('.custom-food input').forEach((input) => {
+      input.addEventListener('keydown', (event) => {
         if (event.key === 'Enter') {
           event.preventDefault();
-          addCustom();
+          addCustomOnce();
         }
       });
     });
+
+    // T-010 今日推荐餐单：标题栏按钮开面板；面板内走事件委托（关闭 / 换一换 / 加入）
+    const mealPlanBtn = $('#mealPlanBtn');
+    if (mealPlanBtn) mealPlanBtn.addEventListener('click', openMealPlanPanel);
+    const mealPlanOverlay = $('#mealPlanOverlay');
+    if (mealPlanOverlay) {
+      mealPlanOverlay.addEventListener('click', (event) => {
+        if (event.target.closest('[data-mealplan-close]') || event.target === mealPlanOverlay) {
+          closeMealPlanPanel();
+          return;
+        }
+        if (event.target.closest('[data-mealplan-reroll]')) {
+          rerollMealPlan();
+          return;
+        }
+        const addOne = event.target.closest('[data-mealplan-add]');
+        if (addOne) {
+          addMealPlanSection(addOne.dataset.mealplanAdd);
+          return;
+        }
+        if (event.target.closest('[data-mealplan-add-all]')) {
+          addMealPlanAll();
+        }
+      });
+    }
+
+    // T-016 估算一顿：标题栏按钮开面板；面板内全部走事件委托
+    const estimateBtn = $('#estimateBtn');
+    if (estimateBtn) estimateBtn.addEventListener('click', openEstimatePanel);
+    const estimateOverlay = $('#estimateOverlay');
+    if (estimateOverlay) {
+      estimateOverlay.addEventListener('click', (event) => {
+        if (event.target.closest('[data-estimate-close]')
+          || event.target.closest('[data-estimate-cancel]')
+          || event.target === estimateOverlay) {
+          closeEstimatePanel();
+          return;
+        }
+        const sceneChip = event.target.closest('[data-estimate-scene]');
+        if (sceneChip) {
+          if (!ESTIMATE_SCENES[sceneChip.dataset.estimateScene] || !estimateState) return;
+          estimateState.scene = sceneChip.dataset.estimateScene;
+          estimateState.selected = {};
+          renderEstimatePanel();
+          return;
+        }
+        const toggle = event.target.closest('[data-estimate-toggle]');
+        if (toggle) {
+          if (!estimateState) return;
+          const name = toggle.dataset.estimateToggle;
+          if (estimateState.selected[name]) delete estimateState.selected[name];
+          else estimateState.selected[name] = 1;
+          renderEstimatePanel();
+          return;
+        }
+        const portionChip = event.target.closest('[data-estimate-portion]');
+        if (portionChip) {
+          if (!estimateState) return;
+          const portion = Number(portionChip.dataset.portion);
+          if (ESTIMATE_PORTIONS.includes(portion)) {
+            estimateState.selected[portionChip.dataset.estimatePortion] = portion;
+          }
+          renderEstimatePanel();
+          return;
+        }
+        const mealChip = event.target.closest('[data-estimate-meal]');
+        if (mealChip) {
+          if (!estimateState) return;
+          estimateState.mealType = mealChip.dataset.estimateMeal;
+          renderEstimatePanel();
+          return;
+        }
+        if (event.target.closest('[data-estimate-add]')) applyEstimateMeals();
+      });
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -4348,7 +5993,7 @@ const saveGoal = async () => {
     return calcBurnKcal(base * intensityMeta(intensityKey).factor, minutes);
   }
 
-  function openOverlayDialog(innerHtml, dialogClass = '') {
+  function openOverlayDialog(innerHtml, dialogClass = '', onClose = null) {
     const overlay = document.createElement('div');
     overlay.className = 'confirm-overlay';
     overlay.innerHTML = `<div class="confirm-dialog ${dialogClass}" role="dialog" aria-modal="true">
@@ -4357,9 +6002,13 @@ const saveGoal = async () => {
     document.body.appendChild(overlay);
     document.body.classList.add('modal-open');
 
+    let closed = false;
     const close = () => {
+      if (closed) return;
+      closed = true;
       overlay.classList.remove('show');
       document.removeEventListener('keydown', onKeyDown);
+      if (typeof onClose === 'function') onClose();
       setTimeout(() => {
         overlay.remove();
         document.body.classList.remove('modal-open');
@@ -5236,19 +6885,24 @@ const saveGoal = async () => {
     workoutDraft[index][field] = value;
   }
 
+  // 单组数据归一化：手动编辑与跟练共用同一套换算口径（单位、小数位、取值范围）。
+  function normalizeWorkoutSetV2(set, unit) {
+    const reps = Math.round(Number(set && set.reps));
+    const weight = unit === '秒' || unit === '米'
+      ? 0
+      : Math.max(0, displayToKg(Number(set && set.weight) || 0));
+    const rpe = Math.round(Number(set && set.rpe) || 0);
+    return {
+      weight: Math.round(weight * 10) / 10,
+      reps: Math.min(Math.max(reps, 0), 999),
+      rpe: clamp(rpe, 0, 10)
+    };
+  }
+
   function saveWorkoutV2(key, action) {
-    const sets = workoutDraft.map((set) => {
-      const reps = Math.round(Number(set.reps));
-      const weight = workoutDraftUnit === '秒' || workoutDraftUnit === '米'
-        ? 0
-        : Math.max(0, displayToKg(Number(set.weight) || 0));
-      const rpe = Math.round(Number(set.rpe) || 0);
-      return {
-        weight: Math.round(weight * 10) / 10,
-        reps: Math.min(Math.max(reps, 0), 999),
-        rpe: clamp(rpe, 0, 10)
-      };
-    }).filter((set) => set.reps >= 1);
+    const sets = workoutDraft
+      .map((set) => normalizeWorkoutSetV2(set, workoutDraftUnit))
+      .filter((set) => set.reps >= 1);
     if (!sets.length) {
       showToast('请至少填写一组有效的重量或次数');
       return;
@@ -5281,6 +6935,29 @@ const saveGoal = async () => {
     } else {
       showToast(`已记录 ${sets.length} 组${auto ? ` · 自动计入 ${formatNumber(auto.kcal)} kcal` : ''}`);
     }
+  }
+
+  // 跟练追加一组：写入结构与手动保存一致，保留已有组次与备注，避免出现第二套数据。
+  function appendWorkoutSetV2(key, action, rawSet, unit) {
+    const normalized = normalizeWorkoutSetV2(rawSet, unit);
+    if (normalized.reps < 1) return null;
+    const entry = state.workouts[dateKey()] && state.workouts[dateKey()][key];
+    const sets = [...workoutSetEntries(entry), normalized];
+    const label = substitutionFor(key) || action.name;
+    const log = { ...(state.workouts[dateKey()] || {}) };
+    log[key] = {
+      ...(entry && entry !== true ? entry : {}),
+      sets,
+      unit,
+      note: (entry && entry !== true && entry.note) || '',
+      label,
+      updatedAt: Date.now()
+    };
+    state.workouts[dateKey()] = log;
+    saveState();
+    const auto = syncWorkoutAutoExercise();
+    renderAfterWorkoutChange(auto);
+    return { sets, auto };
   }
 
   function clearWorkoutV2(key) {
@@ -5429,6 +7106,7 @@ const saveGoal = async () => {
             </div>
             ${note ? `<small class="training-note">备注：${escapeHtml(note)}</small>` : ''}
             <div class="training-action-row">
+              <button class="text-mini follow-entry" type="button" data-workout-follow>跟练</button>
               <button class="text-mini" type="button" data-workout-demo="${escapeHtml(action.name)}">演示</button>
               ${action.alternatives.slice(0, 2).map((name) => `
                 <button class="text-mini" type="button" data-workout-sub="${escapeHtml(name)}">换${escapeHtml(name)}</button>
@@ -5697,6 +7375,7 @@ const saveGoal = async () => {
       bar.style.width = `${percent}%`;
     }
     timer.classList.toggle('running', restTimer.running);
+    renderFollowRest();
   }
 
   function finishRestTimer() {
@@ -5706,6 +7385,14 @@ const saveGoal = async () => {
     }
     restTimer.running = false;
     restTimer.remaining = 0;
+    // 跟练休息结束：复用同一个计时器驱动弹层进入下一组，不再另起一套计时。
+    if (followState && followState.phase === 'rest') {
+      followState.phase = 'work';
+      restTimer.visible = false;
+      renderRestTimer();
+      renderFollowOverlay();
+      return;
+    }
     renderRestTimer();
     showToast(`${restTimer.label}结束，开始下一组`);
   }
@@ -5757,6 +7444,250 @@ const saveGoal = async () => {
     restTimer.running = false;
     restTimer.visible = false;
     renderRestTimer();
+    // 跟练休息阶段被手动跳过/关闭：同样推进到下一组。
+    if (followState && followState.phase === 'rest') {
+      followState.phase = 'work';
+      renderFollowOverlay();
+    }
+  }
+
+  /* 跟练模式：一次只显示当前动作与当前组，写入复用 appendWorkoutSetV2，休息复用 restTimer。 */
+
+  function followPrefill() {
+    if (!followState) return { weight: '', reps: '' };
+    const key = followState.key;
+    const preset = parseSchemeDetail(followState.action.scheme);
+    const todayEntry = state.workouts[dateKey()] && state.workouts[dateKey()][key];
+    const todaySets = workoutSetEntries(todayEntry);
+    const last = workoutLastForKey(key);
+    // 今日已记录的组优先（手动记录或中途退出后再进），其次上次训练，最后用目标次数下限。
+    const reference = todaySets.length
+      ? todaySets[todaySets.length - 1]
+      : (last && last.sets.length ? last.sets[last.sets.length - 1] : null);
+    return {
+      weight: reference && reference.weight > 0 ? formatWeightValue(reference.weight) : '',
+      reps: reference && reference.reps > 0 ? String(reference.reps) : String(preset.low)
+    };
+  }
+
+  function renderFollowRest() {
+    if (!followState || followState.phase !== 'rest' || !followDialog) return;
+    const overlay = followDialog.overlay;
+    const time = overlay.querySelector('[data-follow-rest-time]');
+    const bar = overlay.querySelector('[data-follow-rest-bar]');
+    if (time) time.textContent = formatSessionClock(restTimer.remaining);
+    if (bar) {
+      const percent = restTimer.total > 0
+        ? Math.max(0, Math.min(100, (restTimer.remaining / restTimer.total) * 100))
+        : 0;
+      bar.style.width = `${percent}%`;
+    }
+  }
+
+  function renderFollowOverlay() {
+    if (!followState || !followDialog) return;
+    const overlay = followDialog.overlay;
+    const head = overlay.querySelector('[data-follow-head]');
+    const body = overlay.querySelector('[data-follow-body]');
+    const foot = overlay.querySelector('[data-follow-foot]');
+    if (!head || !body || !foot) return;
+    const action = followState.action;
+    const preset = parseSchemeDetail(action.scheme);
+    const showWeight = preset.unit !== '秒' && preset.unit !== '米';
+    const cursor = followState.phase === 'complete'
+      ? followState.totalSets
+      : Math.min(followState.cursor, followState.totalSets);
+    const label = substitutionFor(followState.key) || action.name;
+
+    head.innerHTML = `
+      <div class="follow-head-main">
+        <span class="card-label">跟练模式</span>
+        <h2>${escapeHtml(label)}</h2>
+        <p>${escapeHtml(action.equipment)} · ${escapeHtml(action.scheme)} · 组间休息 ${action.rest} 秒</p>
+      </div>
+      <div class="follow-progress"><strong>第 ${cursor}</strong> / ${followState.totalSets} 组</div>`;
+
+    if (followState.phase === 'complete') {
+      body.innerHTML = `
+        <div class="follow-complete">
+          <span class="follow-complete-emoji" aria-hidden="true">🎉</span>
+          <h3>完成 · 共 ${followState.totalSets} 组</h3>
+          <p>本次组次与容量已计入今日训练，关闭后列表会标记为已完成。</p>
+        </div>`;
+      foot.innerHTML = `
+        <div class="follow-actions">
+          <button class="btn btn-primary" type="button" data-follow-action="done">关闭</button>
+        </div>
+        <div class="follow-sub-actions">
+          <button class="text-mini" type="button" data-follow-action="skip-action">跳过这个动作</button>
+        </div>`;
+      return;
+    }
+
+    if (followState.phase === 'rest') {
+      const percent = restTimer.total > 0
+        ? Math.max(0, Math.min(100, (restTimer.remaining / restTimer.total) * 100))
+        : 0;
+      const next = Math.min(cursor + 1, followState.totalSets);
+      body.innerHTML = `
+        <div class="follow-rest">
+          <span class="follow-rest-label">组间休息</span>
+          <strong class="follow-rest-time" data-follow-rest-time>${formatSessionClock(restTimer.remaining)}</strong>
+          <div class="rest-timer-track"><i data-follow-rest-bar style="width:${percent}%"></i></div>
+          <p>休息结束后自动进入第 ${next} 组</p>
+        </div>`;
+      foot.innerHTML = `
+        <div class="follow-actions">
+          <button class="btn btn-ghost" type="button" data-follow-action="skip-rest">跳过休息</button>
+        </div>
+        <div class="follow-sub-actions">
+          <button class="text-mini" type="button" data-follow-action="skip-action">跳过这个动作</button>
+          <button class="text-mini" type="button" data-follow-action="exit">退出</button>
+        </div>`;
+      return;
+    }
+
+    const prefill = followPrefill();
+    const repsLabel = preset.unit === '次' ? '次数' : preset.unit === '秒' ? '时长' : '距离';
+    body.innerHTML = `
+      <div class="follow-target">
+        <div class="follow-target-row">
+          <span>本组目标</span>
+          <strong>${escapeHtml(action.scheme)}</strong>
+        </div>
+        <p>${escapeHtml(action.tip)}</p>
+      </div>
+      <div class="follow-inputs${showWeight ? '' : ' single'}">
+        ${showWeight ? `<label class="follow-field">
+          <span>重量</span>
+          <i>
+            <input type="number" min="0" max="500" step="0.5" inputmode="decimal"
+              value="${escapeHtml(prefill.weight)}" data-follow-field="weight"
+              placeholder="${action.equipment === '徒手' ? '负重' : '重量'}" aria-label="本组重量">
+            <em>${weightUnit()}</em>
+          </i>
+        </label>` : ''}
+        <label class="follow-field">
+          <span>${repsLabel}</span>
+          <i>
+            <input type="number" min="1" max="999" inputmode="numeric"
+              value="${escapeHtml(prefill.reps)}" data-follow-field="reps" aria-label="本组${preset.unit}">
+            <em>${preset.unit}</em>
+          </i>
+        </label>
+      </div>
+      <p class="follow-hint">点「完成这一组」后自动开始 ${action.rest} 秒组间休息。</p>`;
+    foot.innerHTML = `
+      <div class="follow-actions">
+        <button class="btn btn-primary" type="button" data-follow-action="complete">完成这一组</button>
+      </div>
+      <div class="follow-sub-actions">
+        <button class="text-mini" type="button" data-follow-action="skip-action">跳过这个动作</button>
+        <button class="text-mini" type="button" data-follow-action="exit">退出</button>
+      </div>`;
+  }
+
+  function endFollowRest() {
+    if (!followState || followState.phase !== 'rest') return;
+    followState.phase = 'work';
+    closeRestTimer();
+    renderFollowOverlay();
+  }
+
+  function completeFollowSet() {
+    if (!followState || followState.phase !== 'work' || !followDialog) return;
+    const { action, key } = followState;
+    const preset = parseSchemeDetail(action.scheme);
+    const overlay = followDialog.overlay;
+    const weightField = overlay.querySelector('[data-follow-field="weight"]');
+    const repsField = overlay.querySelector('[data-follow-field="reps"]');
+    const reps = Math.round(Number(repsField && repsField.value));
+    if (!(reps >= 1)) {
+      showToast('请填写本组次数');
+      if (repsField) repsField.focus();
+      return;
+    }
+    const result = appendWorkoutSetV2(key, action, {
+      weight: weightField ? weightField.value : '',
+      reps,
+      rpe: ''
+    }, preset.unit);
+    if (!result) {
+      showToast('请填写本组次数');
+      if (repsField) repsField.focus();
+      return;
+    }
+    followState.cursor += 1;
+    if (followState.cursor > followState.totalSets) {
+      followState.phase = 'complete';
+      renderFollowOverlay();
+      showToast(`「${substitutionFor(key) || action.name}」完成 ${followState.totalSets} 组`);
+      return;
+    }
+    followState.phase = 'rest';
+    startRestTimer(action.rest, `休息 · ${substitutionFor(key) || action.name}`);
+    renderFollowOverlay();
+    renderFollowRest();
+  }
+
+  function followFollowClosed() {
+    const wasResting = followState && followState.phase === 'rest';
+    followState = null;
+    followDialog = null;
+    if (wasResting && restTimer.visible) closeRestTimer();
+    if (page === 'activity' && activityTab === 'strength') {
+      renderTrainingPlanV2();
+      renderStrengthStatsV2();
+      renderTrainingHistoryV2();
+    }
+  }
+
+  function closeFollowMode() {
+    if (followDialog) followDialog.close();
+    else followFollowClosed();
+  }
+
+  function bindFollowDialogEvents() {
+    if (!followDialog) return;
+    const overlay = followDialog.overlay;
+    overlay.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-follow-action]');
+      if (!button) return;
+      const type = button.dataset.followAction;
+      if (type === 'complete') completeFollowSet();
+      else if (type === 'skip-rest') endFollowRest();
+      else if (type === 'skip-action') closeFollowMode();
+      else if (type === 'exit') closeFollowMode();
+      else if (type === 'done') closeFollowMode();
+    });
+    overlay.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter') return;
+      const field = event.target.closest('[data-follow-field]');
+      if (!field) return;
+      event.preventDefault();
+      completeFollowSet();
+    });
+  }
+
+  function openFollowMode(key, action) {
+    if (followDialog) closeFollowMode();
+    const preset = parseSchemeDetail(action.scheme);
+    const todayEntry = state.workouts[dateKey()] && state.workouts[dateKey()][key];
+    const doneCount = workoutSetEntries(todayEntry).length;
+    followState = {
+      key,
+      action,
+      partKey: key.split(':')[0] || selectedBodyPart,
+      totalSets: preset.sets,
+      cursor: Math.min(doneCount + 1, preset.sets + 1),
+      phase: doneCount >= preset.sets ? 'complete' : 'work'
+    };
+    followDialog = openOverlayDialog(`
+      <div class="follow-head" data-follow-head></div>
+      <div class="follow-body" data-follow-body></div>
+      <div class="follow-foot" data-follow-foot></div>`, 'follow-dialog', followFollowClosed);
+    bindFollowDialogEvents();
+    renderFollowOverlay();
   }
 
   function renderWarmupList() {
@@ -6455,6 +8386,17 @@ const saveGoal = async () => {
     const trainingList = $('#trainingList');
     if (trainingList) {
       trainingList.addEventListener('click', (event) => {
+        const followButton = event.target.closest('[data-workout-follow]');
+        if (followButton) {
+          const followItem = followButton.closest('.training-item');
+          if (!followItem || !followItem.dataset.key) return;
+          const [partKey, ...rest] = followItem.dataset.key.split(':');
+          const actionName = rest.join(':');
+          const action = TRAINING_PLANS[partKey]
+            && TRAINING_PLANS[partKey].actions.find((entry) => entry.name === actionName);
+          if (action) openFollowMode(followItem.dataset.key, action);
+          return;
+        }
         const subButton = event.target.closest('[data-workout-sub]');
         if (subButton) {
           const owner = subButton.closest('.training-item, .set-editor');
@@ -8395,18 +10337,42 @@ ${labels}
     return Math.round((total * rate) / 10) * 10;
   }
 
-  function reportRange(period) {
+  function reportMaxOffset(period) {
+    // 周报最多回看 12 期、月报 6 期；offset 0 已占一期，故上限为 n - 1
+    return period === 'month' ? 5 : 11;
+  }
+
+  const REPORT_WEEK_ANCHOR = new Date(2026, 0, 1);
+
+  function reportWeekNumber(date) {
+    const days = Math.round((startOfDay(date) - REPORT_WEEK_ANCHOR) / 86400000);
+    return Math.max(1, Math.floor(days / 7) + 1);
+  }
+
+  function reportPeriodText(period, range) {
+    const fmt = (date) => `${pad(date.getMonth() + 1)}/${pad(date.getDate())}`;
+    const rangeText = `${fmt(range.start)} – ${fmt(range.end)}`;
+    if (period === 'month') {
+      return `${rangeText} · ${range.offset === 0 ? '近 4 周' : '4 周汇总'}`;
+    }
+    return `${rangeText} · 第 ${reportWeekNumber(range.start)} 周`;
+  }
+
+  function reportRange(period, offset = 0) {
+    const span = period === 'month' ? 28 : 7;
+    const safeOffset = clamp(Math.round(Number(offset) || 0), 0, reportMaxOffset(period));
     const today = startOfDay(new Date());
     const thisMonday = startOfWeek(today);
     const lastMonday = addDays(thisMonday, -7);
-    const start = period === 'month' ? addDays(lastMonday, -21) : lastMonday;
-    const end = addDays(lastMonday, 6);
-    const days = Math.round((end - start) / 86400000) + 1;
+    const baseStart = period === 'month' ? addDays(lastMonday, -21) : lastMonday;
+    const start = addDays(baseStart, -safeOffset * span);
+    const end = addDays(start, span - 1);
     return {
       start,
       end,
-      days,
-      prevStart: addDays(start, -days),
+      days: span,
+      offset: safeOffset,
+      prevStart: addDays(start, -span),
       prevEnd: addDays(start, -1)
     };
   }
@@ -8484,8 +10450,8 @@ ${labels}
     };
   }
 
-  function buildReportData(period) {
-    const range = reportRange(period);
+  function buildReportData(period, offset = 0) {
+    const range = reportRange(period, offset);
     const stats = reportRangeStats(range);
     const prevStats = reportRangeStats({ start: range.prevStart, end: range.prevEnd, days: range.days });
     const metrics = state.profile ? computeMetrics(state.profile) : null;
@@ -8496,7 +10462,9 @@ ${labels}
       ? stats.weightAvg - prevStats.weightAvg
       : null;
     const actualDrop = weightDelta != null ? -weightDelta : null;
-    const subject = period === 'month' ? '近 4 周' : '上周';
+    const subject = period === 'month'
+      ? (range.offset === 0 ? '近 4 周' : '该 4 周')
+      : (range.offset === 0 ? '上周' : '该周');
     const periodLabel = `${formatMonthDay(range.start)} - ${formatMonthDay(range.end)}`;
     let summary;
     if (stats.weightAvg != null && weightDelta != null) {
@@ -8560,7 +10528,7 @@ ${labels}
     } else if (stats.weightAvg != null) {
       weightText = `${subject}体重周均 ${formatWeight(stats.weightAvg)}，前一周没有足够数据。`;
     } else {
-      weightText = `${subject}没有足够的体重记录。`;
+      weightText = `${subject}没有足够数据，无法做体重对比。`;
     }
     if (weightDelta != null && plannedLoss > 0) {
       const gap = actualDrop - plannedLoss;
@@ -8589,9 +10557,13 @@ ${labels}
   }
 
   function renderWeeklyReportPage() {
-    const data = buildReportData(reportPeriod);
+    const data = buildReportData(reportPeriod, reportOffset);
     const label = $('#reportPeriodLabel');
-    if (label) label.textContent = `${data.periodLabel} · ${reportPeriod === 'month' ? '月报（4 周汇总）' : '周报'}`;
+    if (label) label.textContent = reportPeriodText(reportPeriod, data.range);
+    const prevBtn = $('#reportPrevBtn');
+    const nextBtn = $('#reportNextBtn');
+    if (prevBtn) prevBtn.disabled = data.range.offset >= reportMaxOffset(reportPeriod);
+    if (nextBtn) nextBtn.disabled = data.range.offset <= 0;
     if ($('#reportSummary')) $('#reportSummary').textContent = data.summary;
     if ($('#reportGeneratedAt')) $('#reportGeneratedAt').textContent = `生成于 ${todayLabel()}`;
     $$('.report-tab').forEach((button) => {
@@ -8662,7 +10634,7 @@ ${labels}
   }
 
   function copyReportText() {
-    const data = buildReportData(reportPeriod);
+    const data = buildReportData(reportPeriod, reportOffset);
     const s = data.stats;
     const text = [
       `leanfit ${reportPeriod === 'month' ? '月报' : '周报'} · ${data.periodLabel}`,
@@ -8680,13 +10652,31 @@ ${labels}
 
   function initWeeklyPage() {
     reportPeriod = 'week';
+    reportOffset = 0;
     renderWeeklyReportPage();
     $$('.report-tab').forEach((button) => {
       button.addEventListener('click', () => {
         reportPeriod = button.dataset.period === 'month' ? 'month' : 'week';
+        reportOffset = 0;
         renderWeeklyReportPage();
       });
     });
+    const prevBtn = $('#reportPrevBtn');
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        if (reportOffset >= reportMaxOffset(reportPeriod)) return;
+        reportOffset += 1;
+        renderWeeklyReportPage();
+      });
+    }
+    const nextBtn = $('#reportNextBtn');
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        if (reportOffset <= 0) return;
+        reportOffset -= 1;
+        renderWeeklyReportPage();
+      });
+    }
     const toggle = $('#shareToggle');
     if (toggle) {
       toggle.addEventListener('change', () => {
@@ -9104,6 +11094,7 @@ ${labels}
     renderMyPreferences();
     renderMyReminders();
     renderDataOverviewMy();
+    renderAchievementsMy();
     renderBackupReminder();
     if ($('#myVersionPill')) $('#myVersionPill').textContent = `leanfit v${APP_VERSION}`;
     if ($('#aboutVersion')) $('#aboutVersion').textContent = `leanfit v${APP_VERSION}`;
@@ -9160,6 +11151,152 @@ ${labels}
     Object.keys(state.measurements || {}).forEach((key) => dates.add(key));
     Object.keys(state.sessions || {}).forEach((key) => dates.add(key));
     return [...dates].sort();
+  }
+
+  // 成就徽章：条件全部从现有 state 计算，不新增记录字段。
+  const ACHIEVEMENTS = [
+    {
+      id: 'start', icon: '🌱', name: '开始记录',
+      desc: '任意一天有吃、练、称、喝记录', goal: 1, unit: '天',
+      value: (ctx) => ctx.recordDays
+    },
+    {
+      id: 'streak7', icon: '🔥', name: '连续 7 天',
+      desc: '连续记录 7 天', goal: 7, unit: '天',
+      value: (ctx) => ctx.streak
+    },
+    {
+      id: 'streak30', icon: '🏅', name: '连续 30 天',
+      desc: '连续记录 30 天', goal: 30, unit: '天',
+      value: (ctx) => ctx.streak
+    },
+    {
+      id: 'total30', icon: '📅', name: '累计 30 天',
+      desc: '累计记录满 30 天', goal: 30, unit: '天',
+      value: (ctx) => ctx.totalDays
+    },
+    {
+      id: 'weight5', icon: '⚖️', name: '体重 −5%',
+      desc: '最新体重比起始低 5%', goal: 5, unit: '%',
+      value: (ctx) => ctx.lostPercent
+    },
+    {
+      id: 'training20', icon: '🏋️', name: '训练 20 次',
+      desc: '累计 20 天有训练记录', goal: 20, unit: '天',
+      value: (ctx) => ctx.trainingDays
+    },
+    {
+      id: 'protein10', icon: '🥩', name: '蛋白达标 10 天',
+      desc: '10 天蛋白摄入达到目标', goal: 10, unit: '天',
+      value: (ctx) => ctx.proteinDays
+    },
+    {
+      id: 'meals100', icon: '🍱', name: '记录 100 条饮食',
+      desc: '累计记录 100 条饮食', goal: 100, unit: '条',
+      value: (ctx) => ctx.mealItems
+    }
+  ];
+
+  // 解锁记录只接受 { 徽章id: 'YYYY-MM-DD' }；旧数据缺字段或格式非法时按空处理。
+  function normalizeAchievements(raw) {
+    const result = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return result;
+    Object.keys(raw).forEach((key) => {
+      const value = raw[key];
+      if (!/^[A-Za-z0-9_-]{1,40}$/.test(key)) return;
+      if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return;
+      result[key] = value;
+    });
+    return result;
+  }
+
+  function achievementContext() {
+    const dates = recordDatesForOverview();
+    const recordDays = dates.filter((key) => hasAnyRecord(key)).length;
+    const sorted = sortedWeights();
+    const latest = sorted.length ? sorted[sorted.length - 1] : null;
+    const start = Number(state.startWeight)
+      || (sorted[0] ? Number(sorted[0].value) : 0)
+      || 0;
+    const lostPercent = start > 0 && latest
+      ? Math.max(0, ((start - Number(latest.value)) / start) * 100)
+      : 0;
+    const metrics = state.profile ? computeMetrics(state.profile) : null;
+    const proteinGoal = metrics ? metrics.protein : 0;
+    let proteinDays = 0;
+    let mealItems = 0;
+    Object.entries(state.meals || {}).forEach(([key, list]) => {
+      if (!Array.isArray(list) || !list.length) return;
+      mealItems += list.length;
+      if (proteinGoal > 0 && dayMacros(key).protein >= proteinGoal) proteinDays += 1;
+    });
+    const trainingDays = dates.filter((key) => {
+      const exercises = state.exercises[key];
+      const workouts = state.workouts[key];
+      return (Array.isArray(exercises) && exercises.length > 0)
+        || (workouts && Object.values(workouts).some(Boolean));
+    }).length;
+    return {
+      recordDays,
+      totalDays: dates.length,
+      streak: recordStreak(),
+      lostPercent,
+      trainingDays,
+      proteinDays,
+      mealItems
+    };
+  }
+
+  // 解锁判定幂等：先查 state.achievements，没有才写入；多条同时解锁合并成一句提示。
+  function renderAchievementsMy() {
+    const container = $('#achievements');
+    if (!container) return;
+    const ctx = achievementContext();
+    const earned = state.achievements && typeof state.achievements === 'object'
+      ? state.achievements
+      : {};
+    const nextEarned = { ...earned };
+    const today = dateKey();
+    const newlyUnlocked = [];
+
+    const cards = ACHIEVEMENTS.map((badge) => {
+      const value = Math.max(0, Number(badge.value(ctx)) || 0);
+      if (value >= badge.goal) {
+        if (!nextEarned[badge.id] && !isDemoMode()) {
+          nextEarned[badge.id] = today;
+          newlyUnlocked.push(badge.name);
+        }
+        const date = nextEarned[badge.id] || '';
+        return `
+          <div class="achievement-card is-earned">
+            <span class="achievement-icon" aria-hidden="true">${badge.icon}</span>
+            <div class="achievement-body">
+              <strong class="achievement-name">${escapeHtml(badge.name)}</strong>
+              <small class="achievement-desc">${escapeHtml(badge.desc)}</small>
+              <em class="achievement-state">${date ? `解锁于 ${escapeHtml(shortDateLabel(date))}` : '已解锁'}</em>
+            </div>
+          </div>`;
+      }
+      return `
+        <div class="achievement-card">
+          <span class="achievement-icon" aria-hidden="true">${badge.icon}</span>
+          <div class="achievement-body">
+            <strong class="achievement-name">${escapeHtml(badge.name)}</strong>
+            <small class="achievement-desc">${escapeHtml(badge.desc)}</small>
+            <em class="achievement-state">${formatGrams(value)} / ${badge.goal} ${badge.unit}</em>
+          </div>
+        </div>`;
+    }).join('');
+
+    container.innerHTML = `
+      <div class="my-subhead"><span>成就</span><small>坚持会留下徽章</small></div>
+      <div class="achievement-grid">${cards}</div>`;
+
+    if (newlyUnlocked.length) {
+      state.achievements = nextEarned;
+      saveState();
+      showToast(`解锁成就：${newlyUnlocked.join('、')}`);
+    }
   }
 
   function storageEstimateMy() {
@@ -9511,6 +11648,8 @@ ${labels}
         : { enabled: false, periods: [] },
       maintenance: raw.maintenance && typeof raw.maintenance === 'object' ? raw.maintenance : null,
       budgetHistory: Array.isArray(raw.budgetHistory) ? raw.budgetHistory.slice(-10) : [],
+      customFoods: normalizeCustomFoods(raw.customFoods),
+      achievements: normalizeAchievements(raw.achievements),
       reminderSent: {},
       lastBackupAt: raw.lastBackupAt || null
     };

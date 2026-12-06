@@ -1034,6 +1034,77 @@ body.js-anim .reveal:not(.visible) {
   color: rgba(255, 255, 255, 0.88);
 }
 
+.home-lesson {
+  margin-bottom: 30px;
+  padding: 26px 30px;
+}
+
+.lesson-title {
+  margin-top: 10px;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.lesson-body {
+  display: -webkit-box;
+  margin-top: 8px;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--muted);
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+}
+
+.lesson-tip {
+  margin-top: 12px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.lesson-tip-label {
+  display: inline-flex;
+  margin-right: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(36, 138, 61, 0.1);
+  color: var(--green);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lesson-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.lesson-done {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0 2px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.lesson-done-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(36, 138, 61, 0.12);
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+}
+
 /* --------------------------------------------------------------------------
    热量计算
    -------------------------------------------------------------------------- */
@@ -2133,6 +2204,26 @@ select {
   color: #df7d2e;
 }
 
+/* 「我的」自定义食物的删除入口：小 ×，不与星标、「+」抢位 */
+.food-del {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  font-size: 15px;
+  line-height: 1;
+  color: #b9b9c2;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.food-del:hover {
+  color: #d64545;
+  background: rgba(214, 69, 69, 0.1);
+}
+
 .food-item:hover {
   background: #f4faf6;
   border-color: rgba(36, 138, 61, 0.12);
@@ -2196,11 +2287,27 @@ select {
 
 .custom-food {
   display: grid;
-  grid-template-columns: 1fr 105px auto;
   gap: 8px;
   margin-top: 16px;
   padding-top: 16px;
   border-top: 1px solid var(--line);
+}
+
+/* 名称+热量一行；宏量三项+份量等分一行；按钮等分一行，避免右侧大块空白 */
+.custom-food-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 105px;
+  gap: 8px;
+}
+
+.custom-food-macros {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.custom-food-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .custom-food input {
@@ -3125,6 +3232,15 @@ select {
     gap: 12px;
   }
 
+  .home-lesson {
+    margin-bottom: 24px;
+    padding: 22px;
+  }
+
+  .lesson-foot .btn {
+    width: 100%;
+  }
+
   .field-row {
     grid-template-columns: 1fr;
     gap: 0;
@@ -3214,12 +3330,12 @@ select {
     width: 56px;
   }
 
-  .custom-food {
-    grid-template-columns: 1fr 90px;
+  .custom-food-row {
+    grid-template-columns: minmax(0, 1fr) 96px;
   }
 
-  .custom-food .btn {
-    grid-column: 1 / -1;
+  .custom-food-macros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .footer-inner {
@@ -3435,6 +3551,35 @@ body.demo-mode .page-main {
   cursor: default;
 }
 
+.home-water-advice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 7px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.home-water-adopt {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border: 1px solid rgba(36, 138, 61, 0.3);
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.home-water-exercise {
+  margin-top: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #c07a1f;
+}
+
 .home-todo-list {
   display: flex;
   flex-direction: column;
@@ -3521,6 +3666,66 @@ body.demo-mode .page-main {
   height: 156px;
   margin-top: 18px;
   padding-top: 12px;
+}
+
+.week-water {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.week-water-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.week-water-head small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.week-water-bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 9px;
+  align-items: end;
+  height: 74px;
+  margin-top: 10px;
+}
+
+.week-water-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 6px;
+}
+
+.week-water-bar {
+  width: 100%;
+  max-width: 46px;
+  min-height: 4px;
+  border-radius: 5px 5px 2px 2px;
+  background: #bfe3c7;
+}
+
+.week-water-bar.met {
+  background: linear-gradient(180deg, #7fd392, #248a3d);
+}
+
+.week-water-bar.empty {
+  background: transparent;
+  border: 1px dashed #c8d4cb;
+}
+
+.week-water-col small {
+  font-size: 11px;
+  color: var(--muted);
 }
 
 .week-bar-wrap {
@@ -3968,6 +4173,193 @@ body.demo-mode .page-main {
   color: var(--ink);
 }
 
+/* 断食窗口（T-011）：默认折叠成一行状态条，点「设置」展开内联面板 */
+.fasting-block {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.fasting-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fasting-summary-main {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.fasting-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.fasting-status {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+
+.fasting-block.is-fasting .fasting-status {
+  color: var(--amber);
+}
+
+.fasting-plan-line {
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.fasting-detail {
+  flex-basis: 100%;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.fasting-summary-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.fasting-state-pill {
+  padding: 4px 9px;
+  font-size: 11px;
+}
+
+.fasting-setup-btn {
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.fasting-setup-btn:hover {
+  opacity: 0.7;
+}
+
+.fasting-progress {
+  margin-top: 10px;
+}
+
+.fasting-bar-track {
+  height: 6px;
+  margin-top: 0;
+}
+
+.fasting-block .fasting-bar-track .progress-fill {
+  background: linear-gradient(90deg, #f0b429, #dd8a1b);
+  transition: width 0.4s ease;
+}
+
+.fasting-block:not(.is-fasting) .fasting-bar-track .progress-fill {
+  background: linear-gradient(90deg, #4cd964, #24954a);
+}
+
+.fasting-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.fasting-panel-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.fasting-panel-label {
+  width: 64px;
+  flex: none;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.fasting-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.fasting-switch input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+
+.fasting-plan-chips {
+  margin-top: 0;
+}
+
+.fasting-plan-chips .chip {
+  padding: 5px 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fasting-time {
+  width: 120px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fasting-time:focus {
+  outline: none;
+  border-color: var(--green);
+}
+
+.fasting-end-hint {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.fasting-panel-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.meal-fasting-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #fdf3e0;
+  color: var(--amber);
+  font-size: 10.5px;
+  font-weight: 500;
+  vertical-align: 1px;
+}
+
 .diet-disclaimer {
   margin-top: 18px;
   font-size: 11px;
@@ -4314,6 +4706,192 @@ body.modal-open {
 
 .portion-dialog .confirm-actions {
   margin-top: 2px;
+}
+
+/* 今日推荐餐单面板（T-010，复用 confirm-overlay 层级与动效） */
+.mealplan-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(520px, 100%);
+  max-height: min(86vh, 720px);
+  overflow-y: auto;
+}
+
+.mealplan-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.mealplan-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.mealplan-title strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.mealplan-title small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.mealplan-head .pill {
+  flex-shrink: 0;
+}
+
+.mealplan-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.mealplan-close:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.mealplan-summary {
+  display: grid;
+  gap: 6px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: var(--green-soft);
+}
+
+.mealplan-summary-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--green-deep);
+}
+
+.mealplan-summary-row span {
+  flex-shrink: 0;
+  opacity: 0.75;
+}
+
+.mealplan-summary-row b {
+  font-weight: 600;
+}
+
+.mealplan-section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.mealplan-section-name {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.mealplan-section-head small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.mealplan-add-one {
+  margin-left: auto;
+  border: none;
+  background: none;
+  padding: 4px 0;
+  color: var(--green);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.mealplan-add-one:hover {
+  opacity: 0.7;
+}
+
+.mealplan-items {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mealplan-items li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.mealplan-item-emoji {
+  flex-shrink: 0;
+  font-size: 16px;
+}
+
+.mealplan-items strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mealplan-items small {
+  flex: 1;
+  min-width: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.mealplan-items b {
+  flex-shrink: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.mealplan-items b i {
+  margin-left: 3px;
+  font-style: normal;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.mealplan-dialog .confirm-actions {
+  margin-top: 2px;
+}
+
+/* 移动端：底部抽屉形态（同份量面板） */
+@media (max-width: 640px) {
+  .mealplan-overlay {
+    align-items: flex-end;
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+  }
+
+  .mealplan-dialog {
+    width: 100%;
+    padding: 20px;
+    border-radius: 24px 24px 0 0;
+    transform: translateY(24px);
+    max-height: 86vh;
+  }
 }
 
 /* 移动端：底部抽屉形态 */
@@ -5792,6 +6370,238 @@ body.modal-open {
   color: var(--green-bright);
 }
 
+/* 跟练弹层（T-013，复用 confirm-overlay 层级与 rest-timer 视觉） */
+
+.confirm-dialog.follow-dialog {
+  display: block;
+  width: min(440px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 22px;
+}
+
+.follow-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.follow-head-main h2 {
+  margin-top: 2px;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.follow-head-main p {
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.follow-progress {
+  flex-shrink: 0;
+  align-self: center;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.follow-progress strong {
+  font-weight: 700;
+}
+
+.follow-body {
+  margin-top: 16px;
+}
+
+.follow-target {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.follow-target-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.follow-target-row span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.follow-target-row strong {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.follow-target p {
+  margin-top: 7px;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.follow-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.follow-inputs.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.follow-field > span {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.follow-field i {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.follow-field input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.follow-field em {
+  flex-shrink: 0;
+  font-style: normal;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.follow-hint {
+  margin-top: 9px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.follow-rest {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #173020;
+  color: #fff;
+}
+
+.follow-rest-label {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.follow-rest-time {
+  display: block;
+  margin-top: 4px;
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.follow-rest .rest-timer-track {
+  margin-top: 10px;
+}
+
+.follow-rest p {
+  margin-top: 9px;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.follow-complete {
+  padding: 22px 16px;
+  border-radius: 16px;
+  background: var(--green-soft);
+  text-align: center;
+}
+
+.follow-complete-emoji {
+  font-size: 32px;
+}
+
+.follow-complete h3 {
+  margin-top: 6px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.follow-complete p {
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.follow-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.follow-actions .btn {
+  flex: 1;
+  min-height: 46px;
+}
+
+.follow-sub-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 12px;
+}
+
+.follow-sub-actions .text-mini {
+  min-height: 38px;
+  padding: 0 8px;
+  color: var(--muted);
+}
+
+.follow-entry {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .confirm-dialog.follow-dialog {
+    width: 100%;
+    padding: 20px;
+    border-radius: 22px;
+  }
+
+  .follow-rest-time {
+    font-size: 40px;
+  }
+}
+
 /* 动作演示 / 疼痛记录浮窗 */
 
 .confirm-dialog.demo-dialog {
@@ -7151,6 +7961,56 @@ body.modal-open {
   color: var(--muted);
 }
 
+.report-period-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.report-period-nav .report-period {
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.report-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.report-nav-btn:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--green);
+}
+
+.report-nav-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.report-nav-arrow {
+  font-size: 16px;
+  line-height: 1;
+}
+
 .report-tabs {
   display: flex;
   gap: 3px;
@@ -7453,6 +8313,26 @@ body.modal-open {
 
   .report-tabs {
     width: 100%;
+  }
+
+  .report-period-nav {
+    gap: 4px;
+  }
+
+  .report-period-nav .report-period {
+    font-size: 11px;
+  }
+
+  .report-nav-btn {
+    padding: 0 7px;
+  }
+
+  .report-nav-btn .report-nav-text {
+    display: none;
+  }
+
+  .report-nav-arrow {
+    font-size: 18px;
   }
 
   .report-tab {
@@ -8505,5 +9385,453 @@ body.modal-open {
 
   .about-card h2 {
     font-size: 22px;
+  }
+}
+/* 饮食结构分析（T-014）：餐次清单与断食卡片之间，三条供能比 + 蔬果份数 + 一句提示 */
+.diet-structure {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.diet-structure-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.structure-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.structure-note {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.diet-structure-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.structure-energy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.structure-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.structure-name {
+  width: 44px;
+  flex: none;
+}
+
+.structure-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: #f0f0f3;
+  overflow: hidden;
+}
+
+.structure-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #4cd964, #24954a);
+  transition: width 0.6s var(--ease-out), background 0.3s ease;
+}
+
+.structure-row.is-carbs .structure-fill {
+  background: linear-gradient(90deg, #f0b429, #dd8a1b);
+}
+
+.structure-row.is-fat .structure-fill {
+  background: linear-gradient(90deg, #ff9d86, #e0663f);
+}
+
+.structure-pct {
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.structure-pct b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.structure-pct i {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.structure-veg {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.structure-veg-count {
+  color: var(--ink-soft);
+}
+
+.structure-veg-count b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.structure-veg-hint {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.structure-tip {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.structure-empty {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+/* 成就徽章（T-015）：数据概览下方两列网格，紧凑展示图标、条件与进度 */
+.achievement-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.achievement-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px 12px;
+  border-radius: 11px;
+  background: var(--surface);
+  border: 1px solid transparent;
+}
+
+.achievement-card.is-earned {
+  background: var(--green-soft);
+  border-color: rgba(36, 138, 61, 0.14);
+}
+
+.achievement-icon {
+  flex: 0 0 auto;
+  font-size: 20px;
+  line-height: 1.2;
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.achievement-card.is-earned .achievement-icon {
+  filter: none;
+  opacity: 1;
+}
+
+.achievement-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.achievement-name {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.achievement-desc {
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.achievement-state {
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-style: normal;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.achievement-card.is-earned .achievement-state {
+  color: var(--green);
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .achievement-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* 估算一顿面板（T-016，复用 confirm-overlay 层级与 mealplan 面板视觉） */
+.estimate-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(560px, 100%);
+  max-height: min(88vh, 760px);
+  overflow-y: auto;
+}
+
+.estimate-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.estimate-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.estimate-title strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.estimate-title small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.estimate-scenes {
+  margin: 0;
+}
+
+.estimate-items {
+  display: grid;
+  gap: 7px;
+}
+
+.estimate-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #fff;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.estimate-item.is-selected {
+  border-color: rgba(36, 138, 61, 0.35);
+  background: var(--green-soft);
+}
+
+.estimate-item-main {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  border: none;
+  background: none;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.estimate-emoji {
+  flex-shrink: 0;
+  font-size: 18px;
+}
+
+.estimate-item-info {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.estimate-item-info strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.estimate-item-info small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.estimate-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.estimate-item.is-selected .estimate-check {
+  border-color: var(--green);
+  background: var(--green);
+}
+
+.estimate-portions {
+  display: flex;
+  gap: 6px;
+  margin-left: 27px;
+}
+
+.estimate-portion {
+  min-width: 38px;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.estimate-portion:hover {
+  border-color: rgba(36, 138, 61, 0.4);
+  color: var(--green);
+}
+
+.estimate-portion.active {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+
+.estimate-summary {
+  display: grid;
+  gap: 5px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: var(--green-soft);
+}
+
+.estimate-summary-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--green-deep);
+}
+
+.estimate-summary-row span {
+  flex-shrink: 0;
+  opacity: 0.75;
+}
+
+.estimate-summary-row b {
+  font-weight: 600;
+}
+
+.estimate-summary-note,
+.estimate-summary-empty {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.estimate-summary-empty {
+  margin: 0;
+}
+
+.estimate-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.estimate-footer-label {
+  flex-shrink: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.estimate-meal-chips {
+  margin: 0;
+}
+
+/* 清单里的「估算」标记 */
+.meal-estimate-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #e8f2ff;
+  color: #2f6fb0;
+  font-size: 10.5px;
+  font-weight: 500;
+  vertical-align: 1px;
+}
+
+@media (max-width: 640px) {
+  .estimate-overlay {
+    align-items: flex-end;
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+  }
+
+  .estimate-dialog {
+    width: 100%;
+    padding: 20px;
+    border-radius: 24px 24px 0 0;
+    transform: translateY(24px);
+    max-height: 88vh;
+  }
+
+  .estimate-item-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+  }
+
+  .estimate-portions {
+    flex-wrap: wrap;
+    margin-left: 0;
+  }
+
+  .estimate-portion {
+    flex: 1;
+    min-width: 0;
   }
 }

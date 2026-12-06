@@ -84,6 +84,11 @@
           <div class="home-metric">
             <div class="home-metric-head"><span>饮水</span><strong><span id="homeWater">0</span> / <span id="homeWaterGoal">2,000</span> ml</strong></div>
             <div class="progress"><span class="progress-fill" id="homeWaterBar"></span></div>
+            <div class="home-water-advice" id="homeWaterAdvice" hidden>
+              <span id="homeWaterSuggest">建议 —</span>
+              <button class="home-water-adopt" id="homeWaterAdopt" type="button" hidden>采用建议</button>
+            </div>
+            <div class="home-water-exercise" id="homeWaterExercise" hidden>今天运动了，+500 ml</div>
             <div class="home-water-actions">
               <button class="home-water-step" id="homeWaterRemove" type="button" aria-label="减少一杯水">−1 杯</button>
               <button class="home-water-step" id="homeWaterAdd" type="button" aria-label="增加一杯水">+1 杯</button>
@@ -119,6 +124,7 @@
           </div>
         </div>
         <div class="week-heat" id="weekHeat"></div>
+        <div class="week-water" id="weekWater"></div>
         <div class="week-bottom">
           <div class="week-weight" id="weekWeight"></div>
           <div class="week-stats" id="weekStats"></div>
@@ -135,6 +141,14 @@
         </div>
         <button class="btn btn-dark-ghost btn-sm" id="nextTipBtn" type="button">换一条</button>
       </div>
+
+      <section class="card home-lesson reveal" id="homeLesson" hidden>
+        <div class="card-top">
+          <span class="card-label">今日一课</span>
+          <span class="pill">每天一更</span>
+        </div>
+        <div id="lessonBody"></div>
+      </section>
 
       <section class="home-tools reveal">
         <div class="section-head">

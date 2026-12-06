@@ -45,7 +45,15 @@
         <div class="card-top">
           <div>
             <span class="card-label">复盘周期</span>
-            <p class="report-period" id="reportPeriodLabel">—</p>
+            <div class="report-period-nav">
+              <button class="report-nav-btn" type="button" id="reportPrevBtn" aria-label="上一期">
+                <span class="report-nav-arrow" aria-hidden="true">‹</span><span class="report-nav-text">上一期</span>
+              </button>
+              <p class="report-period" id="reportPeriodLabel">—</p>
+              <button class="report-nav-btn" type="button" id="reportNextBtn" aria-label="下一期" disabled>
+                <span class="report-nav-text">下一期</span><span class="report-nav-arrow" aria-hidden="true">›</span>
+              </button>
+            </div>
           </div>
           <div class="report-tabs" role="tablist" aria-label="报告周期">
             <button class="report-tab active" type="button" data-period="week" role="tab"
