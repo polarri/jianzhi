@@ -189,6 +189,40 @@
     { name: '炒瓜子', emoji: '🌰', kcal: 570, portion: '100g', tag: '零食', protein: 20, carbs: 14, fat: 49 }
   ];
 
+  // 食物搜索：拼音首字母表。只覆盖食物名里出现过的汉字（够用即可，不引入完整拼音库、
+  // 不请求网络）；未收录的字在生成 initials 时直接跳过，不报错。
+  const FOOD_PINYIN = {
+    '鸡': 'j', '胸': 'x', '肉': 'r', '水': 's', '煮': 'z', '蛋': 'd', '三': 's', '文': 'w', '鱼': 'y', '虾': 'x', '仁': 'r', '无': 'w', '糖': 't', '酸': 's', '奶': 'n', '豆': 'd', '腐': 'f', '牛': 'n', '里': 'l', '脊': 'j', '瘦': 's', '猪': 'z', '腿': 't', '鳕': 'x', '金': 'j', '枪': 'q', '罐': 'g', '头': 't', '火': 'h', '白': 'b', '粉': 'f', '毛': 'm', '鹰': 'y', '嘴': 'z', '低': 'd', '脂': 'z', '酪': 'l', '燕': 'y', '麦': 'm', '片': 'p', '糙': 'c', '米': 'm', '饭': 'f', '全': 'q', '面': 'm', '包': 'b', '红': 'h', '薯': 's', '玉': 'y', '意': 'y', '藜': 'l', '荞': 'q', '土': 't', '紫': 'z', '卷': 'j', '饼': 'b', '贝': 'b', '南': 'n', '瓜': 'g', '杂': 'z', '粮': 'l', '西': 'x', '兰': 'l', '花': 'h', '生': 's', '菜': 'c', '沙': 's', '拉': 'l', '番': 'f', '茄': 'q', '菠': 'b', '胡': 'h', '萝': 'l', '卜': 'b', '黄': 'h', '蘑': 'm', '菇': 'g', '芦': 'l', '笋': 's', '青': 'q', '椒': 'j', '甘': 'g', '蓝': 'l', '芽': 'y', '香': 'x', '蕉': 'j', '苹': 'p', '果': 'g', '莓': 'm', '橙': 'c', '子': 'z', '猕': 'm', '猴': 'h', '桃': 't', '草': 'c', '葡': 'p', '萄': 't', '梨': 'l', '龙': 'l', '芒': 'm', '樱': 'y', '油': 'y', '杏': 'x', '核': 'h', '酱': 'j', '橄': 'g', '榄': 'l', '亚': 'y', '麻': 'm', '籽': 'z', '腰': 'y', '黑': 'h', '芝': 'z', '咖': 'k', '啡': 'f', '浆': 'j', '绿': 'l', '茶': 'c', '零': 'l', '度': 'd', '可': 'k', '乐': 'l', '昔': 'x', '椰': 'y', '馒': 'm', '条': 't', '粥': 'z', '饺': 'j', '炒': 'c', '烧': 's', '婆': 'p', '宫': 'g', '保': 'b', '丁': 'd', '丝': 's', '清': 'q', '时': 's', '蔬': 's', '翅': 'c', '辣': 'l', '回': 'h', '锅': 'g', '木': 'm', '须': 'x', '干': 'g', '煸': 'b', '角': 'j', '焖': 'm', '螺': 'l', '蛳': 's', '烫': 't', '汉': 'h', '堡': 'b', '炸': 'z', '披': 'p', '萨': 's', '州': 'z', '脚': 'j', '煎': 'j', '少': 's', '拿': 'n', '铁': 't', '美': 'm', '式': 's', '啤': 'p', '酒': 'j', '夹': 'j', '心': 'x', '糕': 'g', '巧': 'q', '克': 'k', '力': 'l', '冰': 'b', '淇': 'q', '淋': 'l'
+  };
+
+  // 食物搜索：别名表。别名 → 库内食物名（可一对多，全部对应 FOODS 中真实存在的名称）。
+  const FOOD_ALIASES = {
+    '西红柿': ['番茄'],
+    '地瓜': ['红薯', '紫薯'],
+    '番薯': ['红薯', '紫薯'],
+    '马铃薯': ['土豆'],
+    '鸡胸': ['鸡胸肉'],
+    '鸡蛋': ['水煮蛋', '蛋炒饭', '番茄炒蛋'],
+    '水煮蛋': ['水煮蛋'],
+    '酸奶': ['无糖酸奶'],
+    '米饭': ['白米饭', '糙米饭', '杂粮饭'],
+    '面': ['面条', '荞麦面', '意面'],
+    '汽水': ['零度可乐'],
+    '可乐': ['零度可乐'],
+    '牛奶': ['牛奶', '无糖豆浆'],
+    '奶': ['牛奶', '无糖豆浆'],
+    '豆浆': ['无糖豆浆'],
+    '芝士': ['低脂奶酪'],
+    '奶酪': ['低脂奶酪'],
+    '土豆丝': ['酸辣土豆丝'],
+    '西红柿炒蛋': ['番茄炒蛋'],
+    '番茄炒鸡蛋': ['番茄炒蛋'],
+    '咖啡': ['黑咖啡', '美式咖啡', '拿铁'],
+    '奶茶': ['全糖奶茶', '少糖奶茶'],
+    '花生': ['花生酱'],
+    '饺子': ['饺子']
+  };
+
   const MEAL_TYPES = [
     { key: 'breakfast', name: '早餐', emoji: '🌅' },
     { key: 'lunch', name: '午餐', emoji: '☀️' },
@@ -892,6 +926,9 @@
   let workoutDraft = [];
   let workoutDraftUnit = '次';
   let activityTab = 'cardio';
+  // 动作库筛选状态：部位 / 器械 / 难度 + 搜索词取交集，与饮食页筛选口径一致
+  const libraryFilter = { part: 'all', equipment: 'all', level: 'all', term: '' };
+  let actionLibraryCache = null;
   let activityPeriod = 'week';
   let exerciseCategoryFilter = '全部';
   let selectedIntensity = 'normal';
@@ -3694,6 +3731,54 @@ const saveGoal = async () => {
     return FOODS.concat(normalizeCustomFoods(state.customFoods));
   }
 
+  // 食物搜索索引：一次性为每条食物算出 { initials, aliases }（initials=名称各字首字母拼接，
+  // aliases=指向该食物的所有别名 + 食物自身 alias 字段）。数据不变时复用缓存，避免每次输入都遍历全表。
+  let foodSearchCache = null;
+  let foodSearchCacheKey = '';
+
+  function buildInitials(name) {
+    let out = '';
+    for (const ch of String(name)) {
+      if (FOOD_PINYIN[ch]) out += FOOD_PINYIN[ch];
+    }
+    return out;
+  }
+
+  function foodSearchIndex() {
+    const foods = allFoods();
+    // 数据签名：以食物名序列判断是否需重算（增删/改名自定义食物时缓存失效重算）
+    const key = foods.map((food) => food.name).join('\u0001');
+    if (foodSearchCache && foodSearchCacheKey === key) return foodSearchCache;
+    const map = new Map();
+    foods.forEach((food) => {
+      const aliases = new Set();
+      Object.keys(FOOD_ALIASES).forEach((alias) => {
+        if (FOOD_ALIASES[alias].includes(food.name)) aliases.add(alias);
+      });
+      if (food.alias) aliases.add(String(food.alias).toLowerCase());
+      map.set(food.name, { initials: buildInitials(food.name), aliases });
+    });
+    foodSearchCache = map;
+    foodSearchCacheKey = key;
+    return map;
+  }
+
+  // 搜索命中档位（越小越优先，-1 表示不命中）：
+  // 名称完全相等 0 / 名称前缀 1 / 名称包含 2 / 别名命中 3 / 拼音首字母命中 4
+  function foodSearchRank(food, term, index) {
+    const name = food.name.toLowerCase();
+    if (name === term) return 0;
+    if (name.startsWith(term)) return 1;
+    if (name.includes(term)) return 2;
+    for (const alias of index.aliases) {
+      // 关键词包含别名即算命中（支持「西红柿炒蛋」这类组合词、也支持单字别名「奶」）；
+      // 不用「别名包含关键词」的宽松方向，避免单字「鸡」误命中别名「鸡蛋」而破坏名称包含的原行为。
+      if (alias && term.includes(alias)) return 3;
+    }
+    if (/^[a-z]{2,}$/.test(term) && index.initials && index.initials.includes(term)) return 4;
+    return -1;
+  }
+
   function findFood(name) {
     return allFoods().find((food) => food.name === name) || null;
   }
@@ -3772,12 +3857,21 @@ const saveGoal = async () => {
   function renderFoodGrid() {
     const term = searchTerm.trim().toLowerCase();
     const candidates = foodQuickCandidates();
-    const items = candidates.filter((food) => {
-      const matchFilter = activeFilter === 'all' || food.tag === activeFilter;
-      const matchSearch = !term || food.name.toLowerCase().includes(term)
-        || String(food.alias || '').toLowerCase().includes(term);
-      return matchFilter && matchSearch;
+    const indexMap = foodSearchIndex();
+    const ranked = [];
+    candidates.forEach((food, order) => {
+      if (activeFilter !== 'all' && food.tag !== activeFilter) return;
+      if (!term) {
+        ranked.push({ food, rank: 0, order });
+        return;
+      }
+      const index = indexMap.get(food.name) || { initials: '', aliases: [] };
+      const rank = foodSearchRank(food, term, index);
+      if (rank >= 0) ranked.push({ food, rank, order });
     });
+    // 同档内按食物库原顺序（order）稳定排序；无搜索词时 rank 全为 0，保持原顺序
+    ranked.sort((a, b) => (a.rank - b.rank) || (a.order - b.order));
+    const items = ranked.map((entry) => entry.food);
 
     const grid = $('#foodGrid');
     if (!items.length) {
@@ -4215,6 +4309,119 @@ const saveGoal = async () => {
   const MEAL_PLAN_PROTEIN_RATE = 0.85;
   const MEAL_PLAN_TRIES = 20;
 
+  /* ------------------------------------------------------------------------
+     忌口过滤（T-022）：从「我的 → 记录偏好」的 dietAvoids 解析忌口关键词，
+     只在今日推荐候选池剔除命中食物；不改食物库、不改搜索与手动记录。
+     ------------------------------------------------------------------------ */
+
+  const DIET_AVOID_PREFIX = /^(不能吃|不可以吃|不吃|忌口|忌吃|忌用|过敏于|忌)/;
+  const DIET_AVOID_SUFFIX = /(过敏|不耐)$/;
+
+  // 关键词归一化：去掉空白与标点，再去掉「不吃 / 过敏 / 不耐」等前后缀。
+  function normalizeDietAvoidKeyword(value) {
+    let text = String(value || '').trim();
+    text = text.replace(/[\s\u3000、，,／/。.!！?？()（）\[\]【】]/g, '');
+    text = text.replace(DIET_AVOID_PREFIX, '');
+    text = text.replace(DIET_AVOID_SUFFIX, '');
+    return text;
+  }
+
+  // 素食可保留的「蛋白质」类食物：蛋、奶、豆制品与蛋白粉。
+  const VEGETARIAN_KEEP = new Set([
+    '水煮蛋', '无糖酸奶', '豆腐', '蛋白粉', '毛豆', '鹰嘴豆', '低脂奶酪', '牛奶', '蛋白奶昔'
+  ]);
+
+  // 忌口关键词 → 食物名。test 接收归一化关键词；未命中任何规则的词走名称包含兜底。
+  const DIET_AVOID_RULES = [
+    {
+      label: '乳糖不耐',
+      test: (key) => key.includes('乳糖') || key.includes('牛奶') || key.includes('乳制品') || key === '奶',
+      foods: ['牛奶', '无糖酸奶', '低脂奶酪', '蛋白奶昔']
+    },
+    {
+      label: '鱼 / 海鲜',
+      test: (key) => key.includes('鱼') || key.includes('海鲜') || key.includes('虾') || key.includes('蟹'),
+      foods: ['三文鱼', '鳕鱼', '金枪鱼罐头', '虾仁', '酸菜鱼']
+    },
+    {
+      label: '牛肉',
+      test: (key) => key === '牛' || key.includes('牛肉'),
+      foods: ['牛里脊', '牛肉面']
+    },
+    {
+      label: '猪肉',
+      test: (key) => key.includes('猪'),
+      foods: ['瘦猪里脊', '红烧肉', '猪脚饭', '肉包子', '回锅肉']
+    },
+    {
+      label: '素食',
+      test: (key) => key.includes('素'),
+      vegetarian: true
+    },
+    {
+      label: '清真',
+      test: (key) => key.includes('清真') || key.includes('穆斯林'),
+      foods: ['瘦猪里脊', '红烧肉', '猪脚饭', '肉包子', '回锅肉']
+    },
+    {
+      label: '花生过敏',
+      test: (key) => key.includes('花生') || key.includes('坚果'),
+      foods: ['花生酱', '杏仁', '核桃', '腰果']
+    }
+  ];
+
+  function parseDietAvoidEntries(raw) {
+    const text = String(raw || '').trim();
+    if (!text) return [];
+    return text
+      .split(/[、，,／/\s]+/)
+      .map((token) => token.trim())
+      .filter(Boolean)
+      .map((label) => ({ label, key: normalizeDietAvoidKeyword(label) }))
+      .filter((entry) => entry.key);
+  }
+
+  function buildDietAvoidSet(raw, foods) {
+    const entries = parseDietAvoidEntries(raw);
+    const lib = Array.isArray(foods) ? foods : allFoods();
+    const blocked = new Set();
+    const labels = [];
+    for (const entry of entries) {
+      let matched = false;
+      for (const rule of DIET_AVOID_RULES) {
+        if (!rule.test(entry.key)) continue;
+        matched = true;
+        (rule.foods || []).forEach((name) => blocked.add(name));
+        if (rule.vegetarian) {
+          lib.forEach((food) => {
+            if (food.tag === '蛋白质' && !VEGETARIAN_KEEP.has(food.name)) blocked.add(food.name);
+          });
+        }
+      }
+      if (!matched) {
+        // 无法识别的关键词：退化为「食物名包含关键词就剔除」。
+        lib.forEach((food) => {
+          if (food.name.includes(entry.key)) blocked.add(food.name);
+        });
+      }
+      labels.push(entry.label);
+    }
+    return { blocked, labels: [...new Set(labels)] };
+  }
+
+  function buildMealPlanShortage(blocked) {
+    const foods = allFoods().filter((food) => !blocked.has(food.name));
+    const groups = [
+      { label: '蛋白质类', test: (food) => food.tag === '蛋白质', suggestion: '建议在食物库补充植物蛋白' },
+      { label: '碳水类', test: (food) => food.tag === '碳水', suggestion: '建议在食物库补充主食' },
+      { label: '蔬菜或水果', test: (food) => food.tag === '蔬菜' || food.tag === '水果', suggestion: '建议在食物库补充蔬菜或水果' },
+      { label: '脂肪类', test: (food) => food.tag === '脂肪', suggestion: '建议在食物库补充脂肪' }
+    ];
+    const missing = groups.filter((group) => !foods.some(group.test));
+    if (!missing.length) return '按你的忌口，当前食物库无法组成完整餐单';
+    return `按你的忌口，${missing.map((group) => group.label).join('、')}不足，${missing[0].suggestion}`;
+  }
+
   let mealPlanState = null;
   let mealPlanEscHandler = null;
   let mealPlanCloseTimer = null;
@@ -4237,8 +4444,9 @@ const saveGoal = async () => {
 
   // 按四类结构拼一版方案；主餐凑不齐类时返回 null（视为无法生成）。
   // 主餐固定「蛋白质 / 碳水 / 蔬菜或水果 / 脂肪」各 1 项，加餐 1-2 项；全天同一食物最多出现 1 次。
-  function buildMealPlanOnce(target, proteinGoal, rng) {
-    const foods = allFoods();
+  function buildMealPlanOnce(target, proteinGoal, rng, blockedFoods) {
+    const blocked = blockedFoods instanceof Set ? blockedFoods : new Set();
+    const foods = allFoods().filter((food) => !blocked.has(food.name));
     const pools = {
       protein: foods.filter((food) => food.tag === '蛋白质'),
       carb: foods.filter((food) => food.tag === '碳水'),
@@ -4313,11 +4521,19 @@ const saveGoal = async () => {
     const metrics = computeMetrics(state.profile);
     const proteinGoal = metrics ? metrics.protein : 0;
     if (!(target > 0) || !(proteinGoal > 0)) return null;
+    // 忌口为空时返回空集合，候选池与改动前完全一致。
+    const avoid = buildDietAvoidSet(state.settings && state.settings.dietAvoids);
     let best = null;
     let bestScore = Infinity;
     for (let attempt = 0; attempt < MEAL_PLAN_TRIES; attempt += 1) {
-      const plan = buildMealPlanOnce(target, proteinGoal, Math.random);
-      if (!plan) return null; // 类结构凑不出，重试也无意义
+      const plan = buildMealPlanOnce(target, proteinGoal, Math.random, avoid.blocked);
+      if (!plan) {
+        // 忌口导致某类候选被剔空时给可操作提示；否则保持原「无法组成餐单」行为。
+        if (avoid.blocked.size) {
+          return { shortage: buildMealPlanShortage(avoid.blocked), avoidLabels: avoid.labels };
+        }
+        return null; // 类结构凑不出，重试也无意义
+      }
       const score = mealPlanScore(plan, target, proteinGoal);
       const kcalDev = Math.abs(plan.kcal - target) / target;
       if (score < bestScore) {
@@ -4337,7 +4553,8 @@ const saveGoal = async () => {
       plan: best,
       target,
       proteinGoal,
-      loose: !(kcalDev <= MEAL_PLAN_STRICT_KCAL && proteinOk)
+      loose: !(kcalDev <= MEAL_PLAN_STRICT_KCAL && proteinOk),
+      avoidLabels: avoid.labels
     };
   }
 
@@ -4353,6 +4570,26 @@ const saveGoal = async () => {
     const overlay = $('#mealPlanOverlay');
     const dialog = overlay && overlay.querySelector('.mealplan-dialog');
     if (!dialog) return;
+    // 忌口把某类候选剔空：不生成残缺方案，只给可操作提示（T-022）。
+    if (result.shortage) {
+      const labels = result.avoidLabels || [];
+      dialog.innerHTML = `
+        <div class="mealplan-head">
+          <div class="mealplan-title" id="mealPlanTitle">
+            <strong>今日推荐</strong>
+            <small>按你的忌口，无法组成完整餐单</small>
+          </div>
+          <button class="mealplan-close" type="button" data-mealplan-close aria-label="关闭今日推荐">×</button>
+        </div>
+        <div class="mealplan-summary">
+          ${labels.length ? `<div class="mealplan-summary-row"><b>已避开：${escapeHtml(labels.join('、'))}</b></div>` : ''}
+          <div class="mealplan-summary-row">
+            <span>提示</span>
+            <b>${escapeHtml(result.shortage)}</b>
+          </div>
+        </div>`;
+      return;
+    }
     const plan = result.plan;
     dialog.innerHTML = `
       <div class="mealplan-head">
@@ -4364,6 +4601,7 @@ const saveGoal = async () => {
         <button class="mealplan-close" type="button" data-mealplan-close aria-label="关闭今日推荐">×</button>
       </div>
       <div class="mealplan-summary">
+        ${(result.avoidLabels || []).length ? `<div class="mealplan-summary-row"><b>已避开：${escapeHtml(result.avoidLabels.join('、'))}</b></div>` : ''}
         <div class="mealplan-summary-row">
           <span>目标</span>
           <b>${formatNumber(result.target)} kcal · 蛋白 ${formatGrams(result.proteinGoal)} g</b>
@@ -4449,13 +4687,14 @@ const saveGoal = async () => {
       showToast('当前食物库无法组成完整餐单');
       return;
     }
+    // 忌口导致缺类时也打开面板，由面板给出具体提示，不生成残缺方案。
     mealPlanState = result;
     renderMealPlanPanel(result);
     showMealPlanOverlay();
   }
 
   function rerollMealPlan() {
-    if (!mealPlanState) return;
+    if (!mealPlanState || mealPlanState.shortage) return;
     const before = mealPlanFoodSignature(mealPlanState.plan);
     for (let attempt = 0; attempt < MEAL_PLAN_TRIES; attempt += 1) {
       const next = generateMealPlan();
@@ -4475,6 +4714,7 @@ const saveGoal = async () => {
   // 把方案（或其中一个餐段）写入今天；追加不覆盖，返回写入的 id 数组。
   // 口径与批量复制一致：不写 foodUsage，避免污染常吃排序。
   function applyMealPlan(result, typeKey = null) {
+    if (!result || !result.plan) return null;
     if (guardDemoWrite()) return null;
     if (viewDate !== dateKey()) {
       showToast('今日推荐仅在查看今天时可用');
@@ -6050,14 +6290,15 @@ const saveGoal = async () => {
   function activityTabFromUrl() {
     try {
       const params = new URLSearchParams(window.location.search);
-      return params.get('tab') === 'strength' ? 'strength' : 'cardio';
+      const tab = params.get('tab');
+      return tab === 'strength' || tab === 'library' ? tab : 'cardio';
     } catch (error) {
       return 'cardio';
     }
   }
 
   function setActivityTab(tab, updateUrl = true) {
-    activityTab = tab === 'strength' ? 'strength' : 'cardio';
+    activityTab = tab === 'strength' || tab === 'library' ? tab : 'cardio';
     $$('.activity-tab').forEach((button) => {
       const active = button.dataset.tab === activityTab;
       button.classList.toggle('active', active);
@@ -6065,14 +6306,17 @@ const saveGoal = async () => {
     });
     const cardioPanel = $('#cardioPanel');
     const strengthPanel = $('#strengthPanel');
+    const libraryPanel = $('#libraryPanel');
     if (cardioPanel) cardioPanel.hidden = activityTab !== 'cardio';
     if (strengthPanel) strengthPanel.hidden = activityTab !== 'strength';
+    if (libraryPanel) libraryPanel.hidden = activityTab !== 'library';
     if (activityTab === 'strength') renderStrengthPage();
+    if (activityTab === 'library') renderLibrary();
     if (!updateUrl) return;
     try {
       const url = new URL(window.location.href);
-      if (activityTab === 'strength') url.searchParams.set('tab', 'strength');
-      else url.searchParams.delete('tab');
+      if (activityTab === 'cardio') url.searchParams.delete('tab');
+      else url.searchParams.set('tab', activityTab);
       window.history.replaceState(null, '', url.toString());
     } catch (error) {
       /* file:// 下也可正常切换，不依赖地址栏 */
@@ -6566,6 +6810,7 @@ const saveGoal = async () => {
     renderCustomExercises();
     updateActivityPreview();
     if (activityTab === 'strength') renderStrengthPage();
+    if (activityTab === 'library') renderLibrary();
   }
 
   /* ------------------------------------------------------------------------
@@ -8072,6 +8317,140 @@ const saveGoal = async () => {
     }).join('');
   }
 
+  /* ------------------------------------------------------------------------
+     动作库（T-020）：把现有 TRAINING_PLANS 整理成可按部位、器械、难度筛选的只读列表
+     ------------------------------------------------------------------------ */
+
+  const LIBRARY_PART_OPTIONS = [
+    { key: 'all', label: '全部' },
+    { key: 'chest', label: '胸' },
+    { key: 'back', label: '背' },
+    { key: 'legs', label: '腿' },
+    { key: 'shoulders', label: '肩' },
+    { key: 'arms', label: '手臂' },
+    { key: 'core', label: '核心' },
+    { key: 'glutes', label: '臀' },
+    { key: 'full', label: '全身' }
+  ];
+  const LIBRARY_EQUIPMENT_OPTIONS = ['全部', '徒手', '哑铃', '杠铃', '器械', '绳索', '壶铃', '药球'];
+  const LIBRARY_LEVEL_OPTIONS = ['全部', '新手', '进阶', '高阶'];
+
+  function buildActionLibrary() {
+    if (actionLibraryCache) return actionLibraryCache;
+    const map = new Map();
+    Object.entries(TRAINING_PLANS).forEach(([partKey, part]) => {
+      (part.actions || []).forEach((action) => {
+        const existing = map.get(action.name);
+        if (existing) {
+          if (!existing.partKeys.includes(partKey)) existing.partKeys.push(partKey);
+          if (!existing.partNames.includes(part.name)) existing.partNames.push(part.name);
+          if (action.scheme && existing.scheme && action.scheme !== existing.scheme) {
+            existing.schemeDiff = true;
+          }
+          return;
+        }
+        map.set(action.name, {
+          name: action.name,
+          partKeys: [partKey],
+          partNames: [part.name],
+          equipment: action.equipment || '',
+          level: action.level || '',
+          levelClass: action.levelClass || '',
+          scheme: action.scheme || '',
+          tip: action.tip || '',
+          points: Array.isArray(action.points) ? action.points.slice() : [],
+          alternatives: Array.isArray(action.alternatives) ? action.alternatives.slice() : [],
+          muscles: Array.isArray(action.muscles) ? action.muscles.slice() : [],
+          schemeDiff: false
+        });
+      });
+    });
+    actionLibraryCache = Array.from(map.values());
+    return actionLibraryCache;
+  }
+
+  function filterActionLibrary() {
+    const term = libraryFilter.term.trim();
+    return buildActionLibrary().filter((action) => {
+      if (libraryFilter.part !== 'all' && !action.partKeys.includes(libraryFilter.part)) return false;
+      if (libraryFilter.equipment !== 'all' && action.equipment !== libraryFilter.equipment) return false;
+      if (libraryFilter.level !== 'all' && action.level !== libraryFilter.level) return false;
+      if (term && !action.name.includes(term)) return false;
+      return true;
+    });
+  }
+
+  function renderLibraryFilters() {
+    const container = $('#actionLibraryFilters');
+    if (!container) return;
+    const renderGroup = (label, groupKey, options, current) => `
+      <div class="action-library-filter-row">
+        <span class="action-library-filter-label">${label}</span>
+        <div class="filter-chips">
+          ${options.map((option) => {
+            const value = typeof option === 'string' ? option : option.key;
+            const text = typeof option === 'string' ? option : option.label;
+            const active = value === current;
+            return `<button class="chip${active ? ' active' : ''}" type="button"
+              data-lib-group="${groupKey}" data-lib-value="${escapeHtml(value)}"
+              aria-pressed="${active}">${escapeHtml(text)}</button>`;
+          }).join('')}
+        </div>
+      </div>`;
+    container.innerHTML = [
+      renderGroup('部位', 'part', LIBRARY_PART_OPTIONS, libraryFilter.part),
+      renderGroup('器械', 'equipment', LIBRARY_EQUIPMENT_OPTIONS, libraryFilter.equipment),
+      renderGroup('难度', 'level', LIBRARY_LEVEL_OPTIONS, libraryFilter.level)
+    ].join('');
+  }
+
+  function renderLibraryGrid() {
+    const grid = $('#actionLibraryGrid');
+    const empty = $('#actionLibraryEmpty');
+    const countPill = $('#actionLibraryCount');
+    if (!grid) return;
+    const list = filterActionLibrary();
+    if (countPill) countPill.textContent = `${list.length} 个动作`;
+    if (!list.length) {
+      grid.innerHTML = '';
+      if (empty) empty.hidden = false;
+      return;
+    }
+    if (empty) empty.hidden = true;
+    grid.innerHTML = list.map((action) => {
+      const parts = action.partNames.join(' / ');
+      const altText = action.alternatives.length ? action.alternatives.join('、') : '暂无推荐';
+      return `
+        <article class="action-card" data-action-name="${escapeHtml(action.name)}"
+          data-expanded="false" tabindex="0" role="button" aria-expanded="false">
+          <div class="action-card-head">
+            <div class="action-card-title">
+              <strong>${escapeHtml(action.name)}</strong>
+              <div class="action-card-tags">
+                <span class="action-tag action-tag-equipment">${escapeHtml(action.equipment || '—')}</span>
+                <span class="action-tag action-tag-level ${escapeHtml(action.levelClass || '')}">${escapeHtml(action.level || '—')}</span>
+              </div>
+            </div>
+            <span class="action-card-scheme">${escapeHtml(action.scheme || '—')}</span>
+          </div>
+          <p class="action-card-parts">${escapeHtml(parts)}</p>
+          <p class="action-card-tip">${escapeHtml(action.tip || '')}</p>
+          <div class="action-card-detail" hidden>
+            <ul class="action-points">
+              ${action.points.map((point) => `<li>${escapeHtml(point)}</li>`).join('')}
+            </ul>
+            <p class="action-alts"><span>替代动作</span>${escapeHtml(altText)}</p>
+            ${action.schemeDiff ? '<p class="action-scheme-note">不同部位下组次可能不同，此处按第一个部位展示。</p>' : ''}
+          </div>
+        </article>`;
+    }).join('');
+  }
+
+  function renderLibrary() {
+    renderLibraryFilters();
+    renderLibraryGrid();
+  }
+
   function renderStrengthPage() {
     if (!$('#planCardContent')) return;
     renderPlanCard();
@@ -8481,6 +8860,47 @@ const saveGoal = async () => {
         const action = TRAINING_PLANS[partKey]
           && TRAINING_PLANS[partKey].actions.find((entry) => entry.name === actionName);
         if (action) openWorkoutEditorV2(item.dataset.key, action);
+      });
+    }
+
+    const libFilters = $('#actionLibraryFilters');
+    if (libFilters) {
+      libFilters.addEventListener('click', (event) => {
+        const chip = event.target.closest('[data-lib-group]');
+        if (!chip) return;
+        libraryFilter[chip.dataset.libGroup] = chip.dataset.libValue;
+        renderLibrary();
+      });
+    }
+
+    const libSearch = $('#actionLibrarySearch');
+    if (libSearch) {
+      libSearch.addEventListener('input', () => {
+        libraryFilter.term = libSearch.value.trim();
+        renderLibraryGrid();
+      });
+    }
+
+    const libGrid = $('#actionLibraryGrid');
+    if (libGrid) {
+      const toggleCard = (card) => {
+        if (!card) return;
+        const expanded = card.dataset.expanded === 'true';
+        const detail = card.querySelector('.action-card-detail');
+        card.dataset.expanded = expanded ? 'false' : 'true';
+        card.classList.toggle('expanded', !expanded);
+        card.setAttribute('aria-expanded', String(!expanded));
+        if (detail) detail.hidden = expanded;
+      };
+      libGrid.addEventListener('click', (event) => {
+        toggleCard(event.target.closest('.action-card'));
+      });
+      libGrid.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        const card = event.target.closest('.action-card');
+        if (!card) return;
+        event.preventDefault();
+        toggleCard(card);
       });
     }
 
@@ -10650,6 +11070,283 @@ ${labels}
     }
   }
 
+  // 周报导出图片的文本内容。拆成纯函数，保证与页面展示、buildReportData 同一口径。
+  function reportImageSections(data, showAbsolute) {
+    const s = data.stats;
+    const range = data.range;
+    const two = (value) => pad(value);
+    const startText = `${two(range.start.getMonth() + 1)}/${two(range.start.getDate())}`;
+    const endText = `${two(range.end.getMonth() + 1)}/${two(range.end.getDate())}`;
+    const periodText = `${startText} – ${endText}`;
+    const heading = data.period === 'month'
+      ? '近 4 周月报'
+      : `第 ${reportWeekNumber(range.start)} 期周报`;
+    const deltaText = (delta) => {
+      const value = Number(delta);
+      if (Math.abs(value) < 0.05) return '较上周基本持平';
+      return `较上周 ${value < 0 ? '−' : '+'}${formatWeightValue(Math.abs(value))} ${weightUnit()}`;
+    };
+    const hasAvg = s.weightAvg != null;
+    const hasDelta = data.weightDelta != null;
+    let weightLine;
+    if (!hasAvg && !hasDelta) {
+      weightLine = '体重数据不足';
+    } else if (showAbsolute) {
+      if (hasAvg && hasDelta) {
+        weightLine = `周均 ${formatWeight(s.weightAvg)} · ${deltaText(data.weightDelta)}`;
+      } else if (hasAvg) {
+        weightLine = `周均 ${formatWeight(s.weightAvg)} · 较上周暂无对比`;
+      } else {
+        weightLine = deltaText(data.weightDelta);
+      }
+    } else {
+      weightLine = hasDelta ? deltaText(data.weightDelta) : '较上周暂无对比';
+    }
+    return {
+      brand: 'leanfit',
+      heading,
+      periodText,
+      stats: [
+        { label: '热量依从', value: `${s.adherenceDays}/${s.days} 天` },
+        { label: '训练', value: `${s.trainingDays} 次` },
+        { label: '饮水达标', value: `${s.waterDays} 天` },
+        { label: '蛋白达标', value: `${s.proteinDays} 天` }
+      ],
+      weightLine,
+      highlight: data.highlight,
+      footLine: '慢一点，也是在向前。',
+      dateLine: `导出于 ${dateKey()}`
+    };
+  }
+
+  // 用离屏 canvas 绘制周报图片。返回 canvas；环境不支持返回 null。
+  function buildReportImageCanvas(data, showAbsolute) {
+    const sections = reportImageSections(data, showAbsolute);
+    if (typeof document === 'undefined' || typeof document.createElement !== 'function') return null;
+    const WIDTH = 900;
+    const HEIGHT = 1200;
+    const SCALE = 2;
+    const canvas = document.createElement('canvas');
+    canvas.width = WIDTH * SCALE;
+    canvas.height = HEIGHT * SCALE;
+    const ctx = canvas.getContext ? canvas.getContext('2d') : null;
+    if (!ctx) return null;
+    ctx.scale(SCALE, SCALE);
+
+    const GREEN = '#248a3d';
+    const GREEN_DEEP = '#1a6e2f';
+    const GREEN_BRIGHT = '#34c759';
+    const GREEN_SOFT = '#eef8f1';
+    const INK = '#1f2a24';
+    const MUTED = '#6b7a72';
+    const LINE = '#e3efe7';
+    const PAD = 72;
+    const INNER_W = WIDTH - PAD * 2;
+    const FONTS = '"PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif';
+
+    const setFont = (weight, size) => {
+      ctx.font = `${weight} ${size}px ${FONTS}`;
+    };
+    const roundRect = (x, y, w, h, r) => {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + w - radius, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+      ctx.lineTo(x + w, y + h - radius);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+      ctx.lineTo(x + radius, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    };
+    const wrapText = (value, maxWidth) => {
+      const lines = [];
+      let current = '';
+      Array.from(String(value)).forEach((character) => {
+        const next = current + character;
+        if (ctx.measureText(next).width > maxWidth && current) {
+          lines.push(current);
+          current = character;
+        } else {
+          current = next;
+        }
+      });
+      if (current) lines.push(current);
+      return lines;
+    };
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    // 顶部品牌区
+    const bannerHeight = 236;
+    const bannerGradient = ctx.createLinearGradient(0, 0, WIDTH, bannerHeight);
+    bannerGradient.addColorStop(0, GREEN_DEEP);
+    bannerGradient.addColorStop(1, GREEN);
+    ctx.fillStyle = bannerGradient;
+    ctx.fillRect(0, 0, WIDTH, bannerHeight);
+
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    setFont('700', 54);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(sections.brand, PAD, 106);
+    const brandWidth = ctx.measureText(sections.brand).width;
+    ctx.fillStyle = GREEN_BRIGHT;
+    ctx.fillText('.', PAD + brandWidth, 106);
+
+    setFont('500', 28);
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.fillText('把坚持，留成一张图', PAD, 158);
+
+    // 期次胶囊（右上）
+    setFont('600', 26);
+    const headingWidth = ctx.measureText(sections.heading).width;
+    const pillPadX = 22;
+    const pillW = headingWidth + pillPadX * 2;
+    const pillH = 52;
+    const pillX = WIDTH - PAD - pillW;
+    const pillY = 64;
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    roundRect(pillX, pillY, pillW, pillH, pillH / 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.fillText(sections.heading, pillX + pillW / 2, pillY + pillH / 2 + 9);
+    ctx.textAlign = 'left';
+
+    // 周期
+    setFont('600', 38);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(sections.periodText, PAD, 210);
+
+    // 核心数据 2×2
+    const gridTop = 292;
+    const gap = 26;
+    const cardW = (INNER_W - gap) / 2;
+    const cardH = 150;
+    sections.stats.forEach((item, index) => {
+      const col = index % 2;
+      const row = Math.floor(index / 2);
+      const x = PAD + col * (cardW + gap);
+      const y = gridTop + row * (cardH + gap);
+      ctx.fillStyle = GREEN_SOFT;
+      roundRect(x, y, cardW, cardH, 26);
+      ctx.fill();
+      ctx.fillStyle = MUTED;
+      setFont('500', 24);
+      ctx.fillText(item.label, x + 32, y + 54);
+      ctx.fillStyle = GREEN;
+      setFont('700', 50);
+      ctx.fillText(item.value, x + 32, y + 112);
+    });
+
+    // 体重
+    const weightTop = gridTop + 2 * cardH + gap + 30;
+    const weightH = 108;
+    ctx.fillStyle = '#f6faf7';
+    roundRect(PAD, weightTop, INNER_W, weightH, 24);
+    ctx.fill();
+    ctx.fillStyle = GREEN;
+    ctx.beginPath();
+    ctx.arc(PAD + 44, weightTop + weightH / 2, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = MUTED;
+    setFont('500', 24);
+    ctx.fillText('体重', PAD + 68, weightTop + 46);
+    ctx.fillStyle = INK;
+    setFont('700', 32);
+    ctx.fillText(sections.weightLine, PAD + 68, weightTop + 84);
+
+    // 本周亮点
+    const highlightTop = weightTop + weightH + 58;
+    ctx.fillStyle = GREEN;
+    setFont('600', 26);
+    ctx.fillText('✨ 本周亮点', PAD, highlightTop);
+    ctx.fillStyle = INK;
+    setFont('500', 28);
+    wrapText(sections.highlight, INNER_W).slice(0, 4).forEach((lineText, index) => {
+      ctx.fillText(lineText, PAD, highlightTop + 48 + index * 42);
+    });
+
+    // 底部
+    ctx.strokeStyle = LINE;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(PAD, HEIGHT - 148);
+    ctx.lineTo(WIDTH - PAD, HEIGHT - 148);
+    ctx.stroke();
+
+    ctx.fillStyle = GREEN;
+    setFont('700', 32);
+    ctx.fillText(sections.footLine, PAD, HEIGHT - 92);
+
+    ctx.fillStyle = MUTED;
+    setFont('400', 22);
+    ctx.textAlign = 'right';
+    ctx.fillText(sections.dateLine, WIDTH - PAD, HEIGHT - 92);
+    ctx.textAlign = 'left';
+
+    return canvas;
+  }
+
+  // 导出当前查看期次的周报图片为 PNG。
+  let reportImageBusy = false;
+  function exportReportImage() {
+    if (reportImageBusy) return;
+    const button = $('#shareImageBtn');
+    const toggle = $('#shareToggle');
+    const showAbsolute = Boolean(toggle && toggle.checked);
+    const data = buildReportData(reportPeriod, reportOffset);
+    let canvas = null;
+    try {
+      canvas = buildReportImageCanvas(data, showAbsolute);
+    } catch (error) {
+      canvas = null;
+    }
+    if (!canvas || typeof canvas.toBlob !== 'function') {
+      showToast('当前浏览器不支持图片导出');
+      return;
+    }
+    reportImageBusy = true;
+    if (button) button.disabled = true;
+    const finish = () => {
+      reportImageBusy = false;
+      if (button) button.disabled = false;
+    };
+    const fail = () => {
+      finish();
+      showToast('当前浏览器不支持图片导出');
+    };
+    const filename = `leanfit-周报-${dateKey()}.png`;
+    try {
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          fail();
+          return;
+        }
+        try {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          finish();
+          showToast('周报图片已保存');
+        } catch (error) {
+          fail();
+        }
+      }, 'image/png');
+    } catch (error) {
+      fail();
+    }
+  }
+
   function initWeeklyPage() {
     reportPeriod = 'week';
     reportOffset = 0;
@@ -10686,6 +11383,8 @@ ${labels}
     }
     const copy = $('#shareCopyBtn');
     if (copy) copy.addEventListener('click', copyReportText);
+    const imageBtn = $('#shareImageBtn');
+    if (imageBtn) imageBtn.addEventListener('click', exportReportImage);
   }
 
   function renderHomeReportBanner() {

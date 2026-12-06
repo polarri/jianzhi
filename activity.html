@@ -107,6 +107,8 @@
           aria-selected="true" aria-controls="cardioPanel">有氧 / 日常</button>
         <button class="activity-tab" type="button" role="tab" data-tab="strength"
           aria-selected="false" aria-controls="strengthPanel">力量训练</button>
+        <button class="activity-tab" type="button" role="tab" data-tab="library"
+          aria-selected="false" aria-controls="libraryPanel">动作库</button>
       </div>
 
       <section id="cardioPanel" role="tabpanel" aria-label="有氧与日常">
@@ -318,6 +320,29 @@
         <article class="card cooldown-card reveal">
           <button class="cooldown-toggle" id="cooldownToggle" type="button" aria-expanded="false">训练后 5 分钟拉伸 <span>展开 ↓</span></button>
           <div class="cooldown-list" id="cooldownList" hidden></div>
+        </article>
+      </section>
+
+      <section id="libraryPanel" role="tabpanel" aria-label="动作库" hidden>
+        <article class="card action-library reveal">
+          <div class="card-top">
+            <div>
+              <span class="card-label">动作库</span>
+              <p class="card-title-sm">按部位、器械、难度筛选，查看要点与替代动作</p>
+            </div>
+            <span class="pill" id="actionLibraryCount">0 个动作</span>
+          </div>
+          <div class="action-library-filters" id="actionLibraryFilters"></div>
+          <div class="action-library-search">
+            <input id="actionLibrarySearch" type="search" placeholder="搜索动作名称，如 深蹲"
+              aria-label="搜索动作名称" autocomplete="off">
+          </div>
+          <div class="action-library-grid" id="actionLibraryGrid" aria-live="polite"></div>
+          <div class="empty-state" id="actionLibraryEmpty" hidden>
+            <div class="empty-icon">🔍</div>
+            <p>没有符合条件的动作，试试放宽筛选</p>
+          </div>
+          <p class="action-library-note">动作库只读：这里只供查阅要点与替代动作，不会写入任何训练记录。</p>
         </article>
       </section>
     </div>
