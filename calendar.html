@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>记录日历 · leanfit</title>
+  <meta name="description" content="用月历查看每天吃、练、称、水四项记录，点任意一天直接补记。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23248a3d'/%3E%3Cpath d='M32 48C20 40 16 30 20 22c4-8 12-4 12-4s8-4 12 4c4 8 0 18-12 26Z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="calendar">
+  <div class="bg-decor" aria-hidden="true"><div class="orb orb-green"></div><div class="orb orb-mint"></div></div>
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="logo" href="index.html" aria-label="leanfit 首页">leanfit<span class="logo-dot">.</span></a>
+      <nav class="nav" id="nav" aria-label="主导航">
+        <a href="index.html" class="nav-link">概览</a>
+        <a href="calculator.html" class="nav-link">目标设置</a>
+        <a href="activity.html" class="nav-link">运动与训练</a>
+        <a href="weight.html" class="nav-link">体重趋势</a>
+        <a href="weekly.html" class="nav-link">周报</a>
+        <a href="diet.html" class="nav-link">饮食记录</a>
+        <a href="my.html" class="nav-link active" aria-current="page">我的</a>
+      </nav>
+      <a href="diet.html" class="btn btn-primary btn-sm header-cta">开始记录</a>
+      <button class="menu-btn" id="menuBtn" aria-label="展开菜单" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main class="page-main" id="top">
+    <div class="container">
+      <div class="page-head page-head-with-action reveal">
+        <div>
+          <p class="eyebrow"><i class="eyebrow-dot"></i>Record Calendar</p>
+          <h1>记录日历</h1>
+          <p class="section-sub">看见自己坚持了多久。每天四个小格：吃、练、称、水；点日期即可补记。</p>
+        </div>
+        <a class="page-head-action" href="my.html">← 返回我的</a>
+      </div>
+
+      <article class="card calendar-card reveal">
+        <div class="card-top calendar-head">
+          <div>
+            <span class="card-label">月视图</span>
+            <h2 class="calendar-month" id="calendarMonth">—</h2>
+          </div>
+          <div class="calendar-controls">
+            <button class="calendar-nav" id="calendarPrev" type="button" aria-label="上个月">‹</button>
+            <button class="calendar-today" id="calendarToday" type="button">今天</button>
+            <button class="calendar-nav" id="calendarNext" type="button" aria-label="下个月">›</button>
+          </div>
+        </div>
+        <div class="calendar-summary">
+          <span id="calendarSummary">—</span>
+          <div class="calendar-legend">
+            <span><i class="dot-meal"></i>吃</span><span><i class="dot-training"></i>练</span>
+            <span><i class="dot-weight"></i>称</span><span><i class="dot-water"></i>水</span>
+          </div>
+        </div>
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+        </div>
+        <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="记录日历"></div>
+      </article>
+
+      <article class="card calendar-panel reveal" id="calendarDayPanel">
+        <div class="card-top">
+          <div>
+            <span class="card-label">补记</span>
+            <h2 class="calendar-selected-date" id="calendarSelectedDate">选择一天</h2>
+          </div>
+          <span class="pill" id="calendarDayPill">—</span>
+        </div>
+        <div class="calendar-day-stats" id="calendarDayStats"></div>
+        <div class="calendar-actions" role="group" aria-label="补记类型">
+          <button class="calendar-action-btn" type="button" data-cal-form="meal">＋ 吃</button>
+          <button class="calendar-action-btn" type="button" data-cal-form="exercise">＋ 练</button>
+          <button class="calendar-action-btn" type="button" data-cal-form="weight">＋ 称</button>
+          <button class="calendar-action-btn" type="button" data-cal-form="water">＋ 水</button>
+        </div>
+        <div class="calendar-form" id="calendarForm" hidden></div>
+        <p class="calendar-panel-note">补记会直接写入所选日期；饮食和运动的完整编辑仍可在对应页面完成。</p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="logo" href="index.html">leanfit<span class="logo-dot">.</span></a>
+        <p>轻一点，更好一点。</p>
+      </div>
+      <nav class="footer-links" aria-label="页脚导航">
+        <a href="index.html">今日概览</a>
+        <a href="calculator.html">目标设置</a>
+        <a href="activity.html">运动与训练</a>
+        <a href="weight.html">体重趋势</a>
+        <a href="weekly.html">周报</a>
+        <a href="diet.html">饮食记录</a>
+        <a href="my.html">我的</a>
+        <a href="calendar.html">记录日历</a>
+      </nav>
+      <p class="copyright">© 2026 leanfit · 适用于健康成年人日常体重管理；孕妇、哺乳期、未成年人、慢性病患者或进食障碍人群请先咨询医生或营养师。</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

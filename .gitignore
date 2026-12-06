@@ -1,0 +1,8 @@
+# CodeArts 工具与协作目录
+.codeartsdoer/
+.security/
+
+# 系统与编辑器临时文件
+.DS_Store
+Thumbs.db
+*.log

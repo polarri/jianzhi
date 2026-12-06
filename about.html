@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>关于与隐私 · leanfit</title>
+  <meta name="description" content="leanfit 隐私政策、免责声明、计算口径、版本与更新日志。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23248a3d'/%3E%3Cpath d='M32 48C20 40 16 30 20 22c4-8 12-4 12-4s8-4 12 4c4 8 0 18-12 26Z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="about">
+  <div class="bg-decor" aria-hidden="true">
+    <div class="orb orb-green"></div>
+    <div class="orb orb-mint"></div>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="logo" href="index.html" aria-label="leanfit 首页">leanfit<span class="logo-dot">.</span></a>
+      <nav class="nav" id="nav" aria-label="主导航">
+        <a href="index.html" class="nav-link">概览</a>
+        <a href="calculator.html" class="nav-link">目标设置</a>
+        <a href="activity.html" class="nav-link">运动与训练</a>
+        <a href="weight.html" class="nav-link">体重趋势</a>
+        <a href="weekly.html" class="nav-link">周报</a>
+        <a href="diet.html" class="nav-link">饮食记录</a>
+        <a href="my.html" class="nav-link active" aria-current="page">我的</a>
+      </nav>
+      <a href="diet.html" class="btn btn-primary btn-sm header-cta">开始记录</a>
+      <button class="menu-btn" id="menuBtn" aria-label="展开菜单" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-main" id="top">
+    <div class="container about-main">
+      <div class="page-head reveal">
+        <p class="eyebrow"><i class="eyebrow-dot"></i>Trust &amp; Transparency</p>
+        <h1>关于与隐私</h1>
+        <p class="section-sub">一个免费工具也应该把数据、算法和边界说清楚。这里是 leanfit 的完整说明。</p>
+        <p class="about-meta">leanfit v2.0.0 · 纯本地工具 · 最后更新 2026 年 12 月</p>
+      </div>
+
+      <article class="card about-card reveal" id="privacy">
+        <span class="card-label">01 · 数据与隐私</span>
+        <h2>隐私政策</h2>
+        <p>leanfit 是纯静态本地工具。你填写的性别、年龄、身高、体重、体脂、围度、饮食、运动、训练、饮水、照片与预算历史，全部保存在当前设备的浏览器存储中。</p>
+        <ul>
+          <li><strong>收集什么：</strong>只收集你在本工具内主动填写的记录和设置。</li>
+          <li><strong>不收集什么：</strong>不上传服务器、不建立账户、不做跨站追踪、不向第三方出售或共享数据。</li>
+          <li><strong>照片：</strong>经过压缩后保存在本设备浏览器，默认隐藏在二次确认之后。</li>
+          <li><strong>导出：</strong>JSON/CSV 文件由你的浏览器直接生成，内容由你自行保管。</li>
+          <li><strong>风险：</strong>清除浏览器数据、换设备、清理缓存或使用隐私模式都可能导致数据丢失。建议每 30 天导出一次完整备份。</li>
+        </ul>
+      </article>
+
+      <article class="card about-card reveal" id="disclaimer">
+        <span class="card-label">02 · 使用边界</span>
+        <h2>免责声明全文</h2>
+        <p>leanfit 提供的是健康成年人日常体重管理的参考工具，不构成医疗诊断、治疗建议或营养处方。所有热量、宏量营养、运动消耗、预测日期与平台期判断都是估算值，存在个体差异。</p>
+        <p><strong>适用人群：</strong>18 岁以上、无进食障碍、无严重慢性病、非孕期/哺乳期的健康成年人。</p>
+        <p><strong>不适用人群：</strong>未成年人、孕妇、哺乳期女性、进食障碍患者或康复期人群、严重心脑血管疾病患者、糖尿病或肾病等需要医学营养治疗的人群，以及正在接受减重手术或药物治疗的人群。以上人群请先咨询医生或注册营养师。</p>
+        <p><strong>异常信号：</strong>如果出现持续疼痛、眩晕、胸闷、心悸、月经明显紊乱、脱发、持续疲劳、情绪低落或暴食/催吐倾向，请停止减脂计划并及时就医。任何工具都不应替代专业判断。</p>
+        <p><strong>速度提醒：</strong>每周减重超过体重的 1% 通常不值得鼓励；长期过低热量会增加肌肉流失与反弹风险。目标 BMI 低于 18.5 时，本工具会提示并引导改为维持体重。</p>
+      </article>
+
+      <article class="card about-card reveal" id="methods">
+        <span class="card-label">03 · 计算口径</span>
+        <h2>算法与公式</h2>
+        <h3>基础代谢 BMR</h3>
+        <p>无体脂率时使用 Mifflin-St Jeor：女性 <code>10×体重(kg) + 6.25×身高(cm) − 5×年龄 − 161</code>；男性 <code>… + 5</code>。填写体脂率时切换为 Katch-McArdle：<code>370 + 21.6×瘦体重(kg)</code>。</p>
+        <h3>每日总消耗 TDEE 与目标热量</h3>
+        <p>TDEE = BMR × 活动系数：久坐 1.2、轻度 1.375、中度 1.55、高度 1.725。减脂目标 = TDEE − 250/500/750 kcal（温和/标准/进阶），并设置女性 1,200、男性 1,500 kcal 的安全下限。维持期目标 = TDEE。</p>
+        <h3>运动消耗与回补</h3>
+        <p>有氧消耗估算：<code>kcal = MET × 3.5 × 体重(kg) × 分钟数 ÷ 200</code>；强度系数为轻松 ×0.85、适中 ×1、吃力 ×1.15。力量训练在未开启总计时时按动作与组数估算时长，开启后按实际时长更新；消耗按力量训练 MET 5.5 估算。运动回补 = 四舍五入到 10 的（运动消耗 × 回补比例）。所有页面使用同一口径。</p>
+        <h3>宏量营养</h3>
+        <p>蛋白质按体重或瘦体重乘以训练频率系数（1.4–2.2 g/kg，瘦体重 1.8–2.6 g/kg）；脂肪占目标热量 18%–28%；剩余热量分配给碳水。不同训练频率会调整分配，但不会重复计入 TDEE。</p>
+        <h3>趋势、预测与平台期</h3>
+        <p>趋势图默认显示 7 日移动平均，原始点只作参考。周均对比取本周与上周的体重大均值。计划预测使用目标缺口对应的每周速率；实际预测使用最近 14 天线性趋势（转为每周减少 kg）。平台期定义为连续 14 天周均变化小于 0.2 kg 且记录完整度 ≥ 70%。记录不足时不会判定平台期。</p>
+        <h3>单位与数据</h3>
+        <p>内部以 kg / cm 保存，显示与导出按 kg/lb、cm/ft 设置换算。导入时按文件标注的单位换算回内部单位，版本号用于未来结构迁移。</p>
+      </article>
+
+      <article class="card about-card reveal" id="changelog">
+        <span class="card-label">04 · 版本</span>
+        <h2>版本与更新日志</h2>
+        <div class="version-row"><strong>v2.0.0</strong><span>2026-12-05</span></div>
+        <ul>
+          <li>新增「我的」一级页面，集中管理个人资料、目标预算、单位、提醒、数据与隐私。</li>
+          <li>新增 kg/lb、cm/ft 全站单位换算与按单位导出。</li>
+          <li>新增 JSON 完整备份、CSV 四张表、导入预览与覆盖/合并。</li>
+          <li>新增浏览器提醒、免打扰时段、数据概览与分区清除。</li>
+          <li>新增体重周均趋势、目标预测、平台期、围度体脂、照片与女性周期。</li>
+          <li>运动与训练合并为双 tab；力量训练支持重量×次数、PR、周计划与自动消耗。</li>
+        </ul>
+      </article>
+
+      <p class="about-back"><a class="text-link" href="my.html">← 返回我的</a></p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="logo" href="index.html">leanfit<span class="logo-dot">.</span></a>
+        <p>轻一点，更好一点。</p>
+      </div>
+      <nav class="footer-links" aria-label="页脚导航">
+        <a href="index.html">今日概览</a>
+        <a href="calculator.html">目标设置</a>
+        <a href="activity.html">运动与训练</a>
+        <a href="weight.html">体重趋势</a>
+        <a href="weekly.html">周报</a>
+        <a href="diet.html">饮食记录</a>
+        <a href="my.html">我的</a>
+      </nav>
+      <p class="copyright">© 2026 leanfit · 适用于健康成年人日常体重管理；孕妇、哺乳期、未成年人、慢性病患者或进食障碍人群请先咨询医生或营养师。</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

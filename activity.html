@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>运动与训练 · leanfit</title>
+  <meta name="description" content="记录有氧和力量训练：运动自动计入预算，力量按重量×次数记录，自带组间休息计时、周计划、PR 与训练统计。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23248a3d'/%3E%3Cpath d='M32 48C20 40 16 30 20 22c4-8 12-4 12-4s8-4 12 4c4 8 0 18-12 26Z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="activity">
+  <div class="bg-decor" aria-hidden="true">
+    <div class="orb orb-green"></div>
+    <div class="orb orb-mint"></div>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="logo" href="index.html" aria-label="leanfit 首页">leanfit<span class="logo-dot">.</span></a>
+      <nav class="nav" id="nav" aria-label="主导航">
+        <a href="index.html" class="nav-link">概览</a>
+        <a href="calculator.html" class="nav-link">目标设置</a>
+        <a href="activity.html" class="nav-link active" aria-current="page">运动与训练</a>
+        <a href="weight.html" class="nav-link">体重趋势</a>
+        <a href="weekly.html" class="nav-link">周报</a>
+        <a href="diet.html" class="nav-link">饮食记录</a>
+        <a href="my.html" class="nav-link">我的</a>
+      </nav>
+      <a href="diet.html" class="btn btn-primary btn-sm header-cta">开始记录</a>
+      <button class="menu-btn" id="menuBtn" aria-label="展开菜单" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-main" id="top">
+    <div class="container">
+      <div class="page-head reveal">
+        <p class="eyebrow"><i class="eyebrow-dot"></i>Activity &amp; Training</p>
+        <h1>运动与训练</h1>
+        <p class="section-sub">有氧随手记，力量按组记。力量打卡会自动生成消耗记录，两边的今日消耗和回补始终和首页预算一致。</p>
+      </div>
+
+      <div class="overview-grid energy-grid">
+        <article class="card stat-card energy-card reveal">
+          <div class="card-top">
+            <span class="card-label">静息热量</span>
+            <span class="pill">BMR</span>
+          </div>
+          <div class="metric-line">
+            <span class="metric-value" id="restCalories">1,396</span>
+            <span class="metric-unit">kcal / 天</span>
+          </div>
+          <div class="card-foot">
+            <span>不运动一天也会消耗</span>
+            <a class="text-link" href="calculator.html">调整数据 →</a>
+          </div>
+        </article>
+
+        <article class="card stat-card energy-card reveal">
+          <div class="card-top">
+            <span class="card-label">今日运动消耗</span>
+            <span class="pill pill-green" id="exerciseCountPill">0 次</span>
+          </div>
+          <div class="metric-line">
+            <span class="metric-value" id="exerciseCalories">0</span>
+            <span class="metric-unit">kcal</span>
+          </div>
+          <div class="card-foot">
+            <span>含力量训练自动记录</span>
+            <a class="text-link" href="#activityLog">看清单 →</a>
+          </div>
+        </article>
+
+        <article class="card stat-card energy-card reveal">
+          <div class="card-top">
+            <span class="card-label">计入预算的运动回补</span>
+            <span class="pill" id="refundPercentPill">回补 50%</span>
+          </div>
+          <div class="metric-line">
+            <span class="metric-value" id="refundCalories">0</span>
+            <span class="metric-unit">kcal</span>
+          </div>
+          <div class="card-foot">
+            <span>与首页预算卡使用同一算法</span>
+            <span>额外运动按比例回补</span>
+          </div>
+        </article>
+      </div>
+
+      <article class="card activity-stats reveal" id="activityStatsCard">
+        <div class="card-top">
+          <div>
+            <span class="card-label">运动统计</span>
+            <p class="card-title-sm" id="activityPeriodLabel">最近 7 天</p>
+          </div>
+          <div class="period-toggle" id="activityPeriodToggle" role="group" aria-label="统计周期">
+            <button class="period-btn active" type="button" data-period="week" aria-pressed="true">周</button>
+            <button class="period-btn" type="button" data-period="month" aria-pressed="false">月</button>
+          </div>
+        </div>
+        <div id="activityStatsBody"></div>
+      </article>
+
+      <div class="activity-tabs" role="tablist" aria-label="运动类型">
+        <button class="activity-tab active" type="button" role="tab" data-tab="cardio"
+          aria-selected="true" aria-controls="cardioPanel">有氧 / 日常</button>
+        <button class="activity-tab" type="button" role="tab" data-tab="strength"
+          aria-selected="false" aria-controls="strengthPanel">力量训练</button>
+      </div>
+
+      <section id="cardioPanel" role="tabpanel" aria-label="有氧与日常">
+        <div class="diet-grid" id="activityLog">
+          <article class="card diet-log reveal">
+            <div class="card-top">
+              <div>
+                <span class="card-label">今日运动清单</span>
+                <p class="card-title-sm" id="activityDate">今天</p>
+              </div>
+              <span class="pill pill-green" id="activityTotalPill">累计 0 kcal</span>
+            </div>
+
+            <ul class="meal-list" id="exerciseList" aria-live="polite"></ul>
+            <div class="empty-state" id="emptyExercises">
+              <div class="empty-icon">🏃</div>
+              <p>今天还没有运动记录</p>
+              <span>从右侧选择运动，或去力量训练完成打卡</span>
+            </div>
+            <p class="activity-credit-note">每条记录都会显示计入预算的热量；回补比例由目标设置决定，和首页预算卡完全一致。</p>
+          </article>
+
+          <article class="card food-library activity-library reveal">
+            <div class="card-top">
+              <div>
+                <span class="card-label">添加运动</span>
+                <p class="card-title-sm">选择运动、强度和时长</p>
+              </div>
+              <span class="card-hint">MET × 体重</span>
+            </div>
+
+            <div class="filter-chips exercise-category-chips" id="exerciseCategoryChips"
+              role="group" aria-label="运动分类"></div>
+
+            <div class="exercise-picker" id="exercisePicker" role="group" aria-label="选择运动类型"></div>
+
+            <div class="setting-row" id="intensityRow" role="group" aria-label="运动强度">
+              <span class="setting-label">强度</span>
+              <div class="segmented">
+                <button type="button" data-intensity="easy" aria-pressed="false">轻松</button>
+                <button type="button" data-intensity="normal" class="active" aria-pressed="true">适中</button>
+                <button type="button" data-intensity="hard" aria-pressed="false">吃力</button>
+              </div>
+            </div>
+
+            <div class="setting-row" id="paceRow" role="group" aria-label="跑步配速" hidden>
+              <span class="setting-label">配速</span>
+              <div class="segmented">
+                <button type="button" data-pace="8" aria-pressed="false">8'00"</button>
+                <button type="button" data-pace="6" class="active" aria-pressed="true">6'00"</button>
+                <button type="button" data-pace="5" aria-pressed="false">5'00"</button>
+              </div>
+            </div>
+
+            <div class="field exercise-duration">
+              <label for="exerciseMinutes">运动时长</label>
+              <div class="input-wrap">
+                <input id="exerciseMinutes" type="number" value="30" min="1" max="600" inputmode="numeric">
+                <span>分钟</span>
+              </div>
+            </div>
+
+            <div class="exercise-preview">
+              <span>预计消耗</span>
+              <strong><span id="exercisePreview">0</span> kcal</strong>
+            </div>
+            <p class="exercise-refund-preview" id="exerciseRefundPreview">回补按 50% 计入首页预算</p>
+
+            <button class="btn btn-primary btn-block" id="addExerciseBtn" type="button">记录这次运动</button>
+            <p class="form-note">强度系数：轻松 ×0.85、适中 ×1、吃力 ×1.15；跑步按配速选择基础 MET。</p>
+
+            <button class="custom-toggle" id="toggleCustomForm" type="button" aria-expanded="false">＋ 自定义运动</button>
+            <div class="custom-form" id="customForm" hidden>
+              <div class="field">
+                <label for="customName">运动名称</label>
+                <input id="customName" type="text" maxlength="16" placeholder="例如 爬楼机、拳击课">
+              </div>
+              <div class="custom-form-grid">
+                <div class="field">
+                  <label for="customCategory">类型</label>
+                  <select id="customCategory">
+                    <option value="有氧">有氧</option>
+                    <option value="日常">日常</option>
+                    <option value="球类">球类</option>
+                    <option value="力量">力量</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="customIntensity">常用强度</label>
+                  <select id="customIntensity">
+                    <option value="easy">轻松</option>
+                    <option value="normal" selected>适中</option>
+                    <option value="hard">吃力</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="customMinutes">常用时长</label>
+                  <div class="input-wrap">
+                    <input id="customMinutes" type="number" value="30" min="1" max="600" inputmode="numeric">
+                    <span>分钟</span>
+                  </div>
+                </div>
+              </div>
+              <button class="btn btn-ghost btn-block" id="saveCustomExerciseBtn" type="button">保存为常用运动</button>
+            </div>
+            <div class="custom-exercise-list" id="customExerciseList"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="strengthPanel" role="tabpanel" aria-label="力量训练" hidden>
+        <article class="card plan-card reveal">
+          <div id="planCardContent"></div>
+        </article>
+
+        <div class="strength-top-grid">
+          <article class="card session-card reveal">
+            <div class="card-top">
+              <div>
+                <span class="card-label">训练计时</span>
+                <p class="card-title-sm">开始后按实际时长更新消耗</p>
+              </div>
+              <span class="pill" id="sessionPill">未开始</span>
+            </div>
+            <div id="sessionBody"></div>
+            <div class="session-feeling" id="sessionFeelingWrap" hidden>
+              <label for="sessionFeeling">用一句话记录今天的感受</label>
+              <input id="sessionFeeling" type="text" maxlength="80" placeholder="例如：状态不错，但肩有点紧">
+              <div class="session-feeling-actions">
+                <button class="btn btn-primary btn-sm" id="confirmFinishBtn" type="button">确认结束</button>
+                <button class="btn btn-ghost btn-sm" id="cancelFinishBtn" type="button">继续训练</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="card safety-card reveal">
+            <div class="card-top">
+              <div>
+                <span class="card-label">安全与恢复</span>
+                <p class="card-title-sm">疼痛优先于计划</p>
+              </div>
+              <span class="pill">48 小时间隔</span>
+            </div>
+            <div class="strength-notices" id="strengthNotices"></div>
+            <button class="btn btn-ghost btn-sm pain-btn" id="painBtn" type="button">记录疼痛 / 不适</button>
+          </article>
+        </div>
+
+        <article class="card warmup-card reveal">
+          <div class="card-top">
+            <div>
+              <span class="card-label">训练前动态热身</span>
+              <p class="card-title-sm">可跟练的计时清单，做完再上重量</p>
+            </div>
+            <span class="pill">6 个动作</span>
+          </div>
+          <div class="warmup-grid" id="warmupList"></div>
+        </article>
+
+        <div class="training-grid">
+          <article class="card training-picker reveal">
+            <div class="card-top">
+              <div>
+                <span class="card-label">今天练哪里</span>
+                <p class="card-title-sm" id="trainingDate">今天</p>
+              </div>
+              <span class="pill" id="trainingDonePill">今日未开始</span>
+            </div>
+
+            <div class="body-parts" id="bodyParts" role="group" aria-label="选择训练部位"></div>
+            <p class="training-hint" id="trainingPartHint">选择部位后，按自己的经验和时间挑选方案。</p>
+
+            <div class="level-switch" id="trainingLevelSwitch" role="group" aria-label="训练方案难度"></div>
+          </article>
+
+          <article class="card training-plan reveal">
+            <div class="card-top">
+              <div>
+                <span class="card-label">动作推荐</span>
+                <p class="card-title-sm" id="planMeta">6 个动作 · 建议 45 分钟</p>
+              </div>
+              <span class="pill pill-green" id="trainingPlanPill">今日计划</span>
+            </div>
+            <h2 class="training-title" id="planLabel">胸部训练</h2>
+            <p class="training-click-tip">点击动作行记录重量 × 次数；每组可点“完成本组”自动开始组间休息。</p>
+            <div class="training-list" id="trainingList" aria-live="polite"></div>
+          </article>
+        </div>
+
+        <article class="card strength-stats-card reveal">
+          <div class="card-top">
+            <div>
+              <span class="card-label">力量数据</span>
+              <p class="card-title-sm">容量 = Σ(重量 × 次数)，按周对比</p>
+            </div>
+            <span class="pill">容量与 PR</span>
+          </div>
+          <div id="strengthStatsBody"></div>
+        </article>
+
+        <article class="card training-history reveal">
+          <div class="card-top">
+            <span class="card-label">训练记录</span>
+            <span class="pill">最近 10 次</span>
+          </div>
+          <div class="training-history-list" id="trainingHistoryList"></div>
+        </article>
+
+        <article class="card cooldown-card reveal">
+          <button class="cooldown-toggle" id="cooldownToggle" type="button" aria-expanded="false">训练后 5 分钟拉伸 <span>展开 ↓</span></button>
+          <div class="cooldown-list" id="cooldownList" hidden></div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="logo" href="index.html">leanfit<span class="logo-dot">.</span></a>
+        <p>轻一点，更好一点。</p>
+      </div>
+      <nav class="footer-links" aria-label="页脚导航">
+        <a href="index.html">今日概览</a>
+        <a href="calculator.html">目标设置</a>
+        <a href="activity.html">运动与训练</a>
+        <a href="weight.html">体重趋势</a>
+        <a href="weekly.html">周报</a>
+        <a href="diet.html">饮食记录</a>
+        <a href="my.html">我的</a>
+      </nav>
+      <p class="copyright">© 2026 leanfit · 适用于健康成年人日常体重管理；孕妇、哺乳期、未成年人、慢性病患者或进食障碍人群请先咨询医生或营养师。训练中出现疼痛、眩晕或胸闷请立即停止并就医。</p>
+    </div>
+  </footer>
+
+  <div class="rest-timer" id="restTimer" role="status" aria-live="polite" hidden>
+    <div class="rest-timer-head">
+      <span id="restTimerLabel">组间休息</span>
+      <button type="button" data-timer-action="close" aria-label="关闭计时器">×</button>
+    </div>
+    <div class="rest-timer-time" id="restTimerTime">01:30</div>
+    <div class="rest-timer-track"><i id="restTimerBar"></i></div>
+    <div class="rest-timer-actions">
+      <button type="button" data-timer-action="minus">−15s</button>
+      <button type="button" data-timer-action="plus">+15s</button>
+      <button type="button" data-timer-action="skip">跳过</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

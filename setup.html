@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>开始设置 · leanfit</title>
+  <meta name="description" content="用 1 分钟完成身体数据与目标设置，数据仅保存在你的浏览器。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23248a3d'/%3E%3Cpath d='M32 48C20 40 16 30 20 22c4-8 12-4 12-4s8-4 12 4c4 8 0 18-12 26Z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="setup" class="setup-body">
+  <div class="bg-decor" aria-hidden="true">
+    <div class="orb orb-green"></div>
+    <div class="orb orb-mint"></div>
+  </div>
+
+  <div class="setup-shell">
+    <header class="setup-header">
+      <a class="logo" href="index.html" aria-label="leanfit 首页">leanfit<span class="logo-dot">.</span></a>
+      <div class="setup-progress">
+        <span class="setup-dots" id="setupDots" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+        </span>
+        <span id="setupProgressText">第 1 步 / 共 4 步</span>
+      </div>
+    </header>
+
+    <main class="setup-card">
+      <section class="setup-step" data-step="0">
+        <p class="eyebrow"><i class="eyebrow-dot"></i>Welcome</p>
+        <h1>先认识一下你，<br><span class="text-green">再开始记录。</span></h1>
+        <p class="setup-lead">用 1 分钟填写基础信息，我们会算出适合你的每日热量与营养目标。数据只保存在你的浏览器，不上传服务器。</p>
+        <div class="setup-welcome-actions">
+          <button class="btn btn-primary" id="startSetupBtn" type="button">开始设置</button>
+          <button class="btn btn-ghost" id="demoBtn" type="button">先随便看看</button>
+        </div>
+        <p class="setup-note" id="setupDemoNote" hidden>当前处于示例模式，完成设置后会清除示例数据。</p>
+      </section>
+
+      <section class="setup-step" data-step="1" hidden>
+        <p class="eyebrow"><i class="eyebrow-dot"></i>Step 1</p>
+        <h2>基本信息</h2>
+        <p class="setup-lead">这些数据决定你的基础代谢，越准确结果越贴近真实。</p>
+
+        <div class="field">
+          <label>性别</label>
+          <div class="segmented">
+            <label class="seg"><input type="radio" name="setupSex" value="female" checked><span>女性</span></label>
+            <label class="seg"><input type="radio" name="setupSex" value="male"><span>男性</span></label>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="setupAge">年龄</label>
+            <div class="input-wrap"><input id="setupAge" type="number" min="18" max="80" inputmode="numeric"><span>岁</span></div>
+          </div>
+          <div class="field">
+            <label for="setupHeight">身高</label>
+            <div class="input-wrap"><input id="setupHeight" type="number" min="120" max="220" inputmode="numeric"><span>cm</span></div>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="setupWeight">当前体重</label>
+            <div class="input-wrap"><input id="setupWeight" type="number" step="0.1" min="30" max="300" inputmode="decimal"><span>kg</span></div>
+          </div>
+          <div class="field">
+            <label for="setupBodyFat">体脂率<span class="label-opt">可不填</span></label>
+            <div class="input-wrap"><input id="setupBodyFat" type="number" step="0.1" min="3" max="60" placeholder="填了更准" inputmode="decimal"><span>%</span></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="setupActivity">日常活动量</label>
+          <select id="setupActivity">
+            <option value="sedentary">久坐办公，几乎不运动</option>
+            <option value="light">偶尔走动，日常通勤</option>
+            <option value="moderate">经常走动，站立工作较多</option>
+            <option value="active">体力工作或高强度日常活动</option>
+          </select>
+          <p class="field-hint">只算日常走动和通勤，不含专门训练。</p>
+        </div>
+
+        <div class="field">
+          <label for="setupTraining">每周训练次数</label>
+          <select id="setupTraining">
+            <option value="none">不训练</option>
+            <option value="low">1-2 次</option>
+            <option value="mid">3-4 次</option>
+            <option value="high">5-6 次</option>
+            <option value="daily">7 次</option>
+          </select>
+          <p class="field-hint">会影响蛋白质与脂肪的推荐分配。</p>
+        </div>
+      </section>
+
+      <section class="setup-step" data-step="2" hidden>
+        <p class="eyebrow"><i class="eyebrow-dot"></i>Step 2</p>
+        <h2>你的目标</h2>
+        <p class="setup-lead">减脂不是越快越好，选择能长期坚持的节奏。</p>
+
+        <div class="field">
+          <label>目标类型</label>
+          <div class="segmented">
+            <label class="seg"><input type="radio" name="setupGoalType" value="cut" checked><span>减脂</span></label>
+            <label class="seg"><input type="radio" name="setupGoalType" value="maintain"><span>维持体重</span></label>
+          </div>
+        </div>
+
+        <div class="field" id="goalWeightField">
+          <label for="setupGoalWeight">目标体重</label>
+          <div class="input-wrap"><input id="setupGoalWeight" type="number" step="0.1" min="30" max="300" inputmode="decimal"><span>kg</span></div>
+          <div class="suggest-row">
+            <button class="chip" id="suggestFive" type="button">当前体重 −5%</button>
+            <button class="chip" id="suggestBmi" type="button">BMI 22 对应值</button>
+          </div>
+        </div>
+
+        <div class="field" id="intensityField">
+          <label>减脂节奏</label>
+          <div class="segmented segmented-3">
+            <label class="seg"><input type="radio" name="setupIntensity" value="gentle"><span>温和<small>-250 kcal</small></span></label>
+            <label class="seg"><input type="radio" name="setupIntensity" value="standard" checked><span>标准<small>-500 kcal</small></span></label>
+            <label class="seg"><input type="radio" name="setupIntensity" value="aggressive"><span>进阶<small>-750 kcal</small></span></label>
+          </div>
+        </div>
+
+        <div class="goal-preview" id="goalPreview">填写后显示预计进度</div>
+      </section>
+
+      <section class="setup-step" data-step="3" hidden>
+        <p class="eyebrow"><i class="eyebrow-dot"></i>Step 3</p>
+        <h2>确认你的方案</h2>
+        <p class="setup-lead">下面是根据你的数据算出的每日目标，之后可随时在热量计算页调整。</p>
+
+        <div class="setup-result">
+          <div><small>基础代谢 BMR</small><strong id="confirmBmr">—</strong></div>
+          <div><small>每日总消耗 TDEE</small><strong id="confirmTdee">—</strong></div>
+          <div><small>目标热量</small><strong id="confirmTarget">—</strong></div>
+          <div><small>蛋白质</small><strong id="confirmProtein">—</strong></div>
+          <div><small>碳水</small><strong id="confirmCarbs">—</strong></div>
+          <div><small>脂肪</small><strong id="confirmFat">—</strong></div>
+        </div>
+
+        <div class="setup-risk-bar" id="setupRiskBar" hidden>
+          <strong>请留意目标风险</strong>
+          <div class="confirm-risks" id="setupRiskList"></div>
+        </div>
+
+        <details class="setup-details">
+          <summary>这个数字怎么算的？</summary>
+          <p>基础代谢使用 Mifflin-St Jeor 公式；填写体脂率后会切换为 Katch-McArdle 公式（基于瘦体重）。每日总消耗 = 基础代谢 × 日常活动系数（已包含训练）；减脂目标在此基础上减去所选节奏的热量缺口。蛋白质与脂肪按每周训练次数分配。</p>
+        </details>
+
+        <label class="setup-consent">
+          <input type="checkbox" id="setupDisclaimer">
+          <span>我了解本工具仅用于健康成年人日常体重管理，不替代医生或营养师的建议。</span>
+        </label>
+      </section>
+
+      <div class="setup-error" id="setupError" role="alert"></div>
+
+      <footer class="setup-actions">
+        <button class="btn btn-ghost" id="setupPrevBtn" type="button" hidden>上一步</button>
+        <button class="btn btn-primary" id="setupNextBtn" type="button" hidden>下一步</button>
+        <button class="btn btn-primary" id="setupFinishBtn" type="button" hidden>完成设置，开始使用</button>
+      </footer>
+
+      <p class="setup-privacy">
+        数据仅保存在本设备，不会上传服务器。
+      </p>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>饮食记录 · leanfit</title>
+  <meta name="description" content="记录今日饮食，从常见食物库快速添加，随时掌握热量摄入与每日宏量推荐。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23248a3d'/%3E%3Cpath d='M32 48C20 40 16 30 20 22c4-8 12-4 12-4s8-4 12 4c4 8 0 18-12 26Z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="diet">
+  <div class="bg-decor" aria-hidden="true">
+    <div class="orb orb-green"></div>
+    <div class="orb orb-mint"></div>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="logo" href="index.html" aria-label="leanfit 首页">leanfit<span class="logo-dot">.</span></a>
+      <nav class="nav" id="nav" aria-label="主导航">
+        <a href="index.html" class="nav-link">概览</a>
+        <a href="calculator.html" class="nav-link">目标设置</a>
+        <a href="activity.html" class="nav-link">运动与训练</a>
+        <a href="weight.html" class="nav-link">体重趋势</a>
+        <a href="weekly.html" class="nav-link">周报</a>
+        <a href="diet.html" class="nav-link active" aria-current="page">饮食记录</a>
+        <a href="my.html" class="nav-link">我的</a>
+      </nav>
+      <a href="diet.html" class="btn btn-primary btn-sm header-cta">开始记录</a>
+      <button class="menu-btn" id="menuBtn" aria-label="展开菜单" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-main" id="top">
+    <div class="container">
+      <div class="page-head reveal">
+        <p class="eyebrow"><i class="eyebrow-dot"></i>Food</p>
+        <h1>饮食记录</h1>
+        <p class="section-sub">按早餐、午餐、晚餐和加餐分组记录，每口都心里有数。</p>
+      </div>
+
+      <div class="diet-grid">
+        <article class="card diet-log reveal">
+          <div class="card-top">
+            <div>
+              <span class="card-label">饮食清单</span>
+              <p class="card-title-sm" id="dietDate">今天</p>
+            </div>
+            <span class="pill pill-green" id="dietRemainPill">剩余 1,420 kcal</span>
+          </div>
+
+          <div class="diet-progress-head">
+            <div class="metric-line">
+              <span class="metric-value" id="dietIntake">0</span>
+              <span class="metric-unit">/ <span id="dietTarget">1,420</span> kcal</span>
+            </div>
+            <span class="diet-percent" id="dietPercent">0%</span>
+          </div>
+          <div class="progress progress-lg"><span class="progress-fill" id="dietBar"></span></div>
+          <p class="diet-budget-note" id="dietBudgetNote">今日预算 = 目标热量 + 运动回补</p>
+
+          <div class="diet-macros">
+            <span class="diet-macros-label">每日推荐</span>
+            <span>蛋白质 <b id="dietProtein">109</b> g</span>
+            <span>碳水 <b id="dietCarbs">158</b> g</span>
+            <span>脂肪 <b id="dietFat">39</b> g</span>
+          </div>
+
+          <div class="meal-groups" id="mealList" aria-live="polite"></div>
+          <p class="diet-disclaimer">本工具不替代医疗建议；如有特殊健康状况，请咨询医生或营养师。</p>
+        </article>
+
+        <article class="card food-library reveal">
+          <div class="card-top">
+            <span class="card-label">食物库</span>
+            <span class="card-hint">选择餐次后点击「+」添加</span>
+          </div>
+
+          <div class="meal-type-row">
+            <span class="meal-type-label">记录到</span>
+            <div class="filter-chips meal-tabs" id="mealTabs" role="group" aria-label="选择餐次">
+              <button class="chip" type="button" data-meal="breakfast">早餐</button>
+              <button class="chip active" type="button" data-meal="lunch">午餐</button>
+              <button class="chip" type="button" data-meal="dinner">晚餐</button>
+              <button class="chip" type="button" data-meal="snack">加餐</button>
+            </div>
+          </div>
+
+          <div class="search-wrap">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.5"/><path d="m10.6 10.6 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input id="foodSearch" type="search" placeholder="搜索食物，例如：鸡胸肉" autocomplete="off">
+          </div>
+
+          <div class="filter-chips" id="filterChips">
+            <button class="chip active" type="button" data-filter="all">全部</button>
+            <button class="chip" type="button" data-filter="蛋白质">蛋白质</button>
+            <button class="chip" type="button" data-filter="碳水">碳水</button>
+            <button class="chip" type="button" data-filter="蔬菜">蔬菜</button>
+            <button class="chip" type="button" data-filter="水果">水果</button>
+            <button class="chip" type="button" data-filter="脂肪">脂肪</button>
+            <button class="chip" type="button" data-filter="饮品">饮品</button>
+          </div>
+
+          <div class="food-grid" id="foodGrid"></div>
+
+          <div class="custom-food">
+            <input id="customName" type="text" placeholder="自定义食物名称" maxlength="20">
+            <input id="customKcal" type="number" placeholder="热量 kcal" min="1" max="2000" inputmode="numeric">
+            <button class="btn btn-ghost btn-sm" id="customAddBtn" type="button">添加</button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="logo" href="index.html">leanfit<span class="logo-dot">.</span></a>
+        <p>轻一点，更好一点。</p>
+      </div>
+      <nav class="footer-links" aria-label="页脚导航">
+        <a href="index.html">今日概览</a>
+        <a href="calculator.html">目标设置</a>
+        <a href="activity.html">运动与训练</a>
+        <a href="weight.html">体重趋势</a>
+        <a href="weekly.html">周报</a>
+        <a href="diet.html">饮食记录</a>
+        <a href="my.html">我的</a>
+      </nav>
+      <p class="copyright">© 2026 leanfit · 适用于健康成年人日常体重管理；孕妇、哺乳期、未成年人、慢性病患者或进食障碍人群请先咨询医生或营养师。</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

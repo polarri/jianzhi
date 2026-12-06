@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>目标设置 · leanfit</title>
+  <meta name="description" content="基于 Mifflin-St Jeor 公式，可选体脂率切换 Katch-McArdle 公式，并按健身频率调整蛋白质、碳水与脂肪推荐。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23248a3d'/%3E%3Cpath d='M32 48C20 40 16 30 20 22c4-8 12-4 12-4s8-4 12 4c4 8 0 18-12 26Z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="calculator">
+  <div class="bg-decor" aria-hidden="true">
+    <div class="orb orb-green"></div>
+    <div class="orb orb-mint"></div>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="logo" href="index.html" aria-label="leanfit 首页">leanfit<span class="logo-dot">.</span></a>
+      <nav class="nav" id="nav" aria-label="主导航">
+        <a href="index.html" class="nav-link">概览</a>
+        <a href="calculator.html" class="nav-link active" aria-current="page">目标设置</a>
+        <a href="activity.html" class="nav-link">运动与训练</a>
+        <a href="weight.html" class="nav-link">体重趋势</a>
+        <a href="weekly.html" class="nav-link">周报</a>
+        <a href="diet.html" class="nav-link">饮食记录</a>
+        <a href="my.html" class="nav-link">我的</a>
+      </nav>
+      <a href="diet.html" class="btn btn-primary btn-sm header-cta">开始记录</a>
+      <button class="menu-btn" id="menuBtn" aria-label="展开菜单" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-main" id="top">
+    <div class="container">
+      <div class="page-head reveal">
+        <p class="eyebrow"><i class="eyebrow-dot"></i>Goal</p>
+        <h1>目标设置</h1>
+        <p class="section-sub">这里修改的是每日目标，会影响首页预算。日常活动只算走动与通勤，训练频率用于营养分配。</p>
+      </div>
+
+      <div class="calc-grid">
+        <form class="card calc-form reveal" id="calcForm" novalidate>
+          <p class="form-note form-note-strong">这里修改的是每日目标，会影响首页预算。</p>
+          <div class="field">
+            <label>性别</label>
+            <div class="segmented">
+              <label class="seg">
+                <input type="radio" name="sex" value="female" checked>
+                <span>女性</span>
+              </label>
+              <label class="seg">
+                <input type="radio" name="sex" value="male">
+                <span>男性</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="age">年龄</label>
+              <div class="input-wrap">
+                <input id="age" type="number" value="28" min="18" max="80" inputmode="numeric">
+                <span>岁</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="height">身高</label>
+              <div class="input-wrap">
+                <input id="height" type="number" value="162" min="120" max="220" inputmode="numeric">
+                <span>cm</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="calcWeight">体重</label>
+              <div class="input-wrap">
+                <input id="calcWeight" type="number" step="0.1" value="68.4" min="30" max="300" inputmode="decimal">
+                <span>kg</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="bodyFat">体脂率<span class="label-opt">可不填</span></label>
+              <div class="input-wrap">
+                <input id="bodyFat" type="number" step="0.1" min="3" max="60" placeholder="可选" inputmode="decimal">
+                <span>%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="activity">日常活动</label>
+              <select id="activity">
+                <option value="sedentary">久坐少动（办公室）</option>
+                <option value="light" selected>轻度（日常走动）</option>
+                <option value="moderate">中度（常站立）</option>
+                <option value="active">高度（体力工作）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="training">健身频率</label>
+              <select id="training">
+                <option value="none">不健身（0 次/周）</option>
+                <option value="low" selected>每周 1-2 次</option>
+                <option value="mid">每周 3-4 次</option>
+                <option value="high">每周 5-6 次</option>
+                <option value="daily">每天训练</option>
+              </select>
+            </div>
+          </div>
+
+          <p class="field-hint">日常活动只算走动与通勤；健身频率会影响蛋白质分配。</p>
+
+          <div class="field">
+            <label for="calcGoalWeight">目标体重</label>
+            <div class="input-wrap">
+              <input id="calcGoalWeight" type="number" step="0.1" min="30" max="300" inputmode="decimal">
+              <span>kg</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>目标类型</label>
+            <div class="segmented">
+              <label class="seg">
+                <input type="radio" name="goalType" value="cut" checked>
+                <span>减脂</span>
+              </label>
+              <label class="seg">
+                <input type="radio" name="goalType" value="maintain">
+                <span>维持体重</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="refundRate">运动回补比例</label>
+            <select id="refundRate">
+              <option value="0">不回补</option>
+              <option value="0.5" selected>回补 50%</option>
+              <option value="1">全额回补</option>
+            </select>
+            <p class="field-hint">运动记录中的额外消耗按此比例计入首页预算。</p>
+          </div>
+
+          <div class="field" id="intensityField">
+            <label>减脂节奏</label>
+            <div class="segmented segmented-3">
+              <label class="seg">
+                <input type="radio" name="intensity" value="gentle">
+                <span>温和<small>-250 kcal</small></span>
+              </label>
+              <label class="seg">
+                <input type="radio" name="intensity" value="standard" checked>
+                <span>标准<small>-500 kcal</small></span>
+              </label>
+              <label class="seg">
+                <input type="radio" name="intensity" value="aggressive">
+                <span>进阶<small>-750 kcal</small></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="calc-save-bar">
+            <p class="budget-compare" id="budgetCompare">预算 —</p>
+            <div class="calc-actions">
+              <button class="btn btn-primary" type="submit">保存并更新</button>
+              <button class="btn btn-ghost" type="button" id="calcResetBtn">取消</button>
+            </div>
+          </div>
+          <p class="form-note">结果仅供健康管理参考，特殊身体状况请咨询专业医生或营养师。</p>
+        </form>
+
+        <aside class="calc-result reveal" aria-live="polite">
+          <div class="result-hero">
+            <span class="result-label">每日建议摄入</span>
+            <div class="result-number"><span id="resultCalories">1,420</span><em>kcal</em></div>
+            <p class="result-desc" id="resultDesc">按当前节奏，预计每周减重约 <b>0.45</b> kg。</p>
+          </div>
+          <div class="macro-grid">
+            <div class="macro">
+              <span class="macro-dot macro-protein"></span>
+              <div><small>蛋白质</small><strong><span id="resultProtein">109</span> g</strong></div>
+            </div>
+            <div class="macro">
+              <span class="macro-dot macro-carbs"></span>
+              <div><small>碳水</small><strong><span id="resultCarbs">158</span> g</strong></div>
+            </div>
+            <div class="macro">
+              <span class="macro-dot macro-fat"></span>
+              <div><small>脂肪</small><strong><span id="resultFat">39</span> g</strong></div>
+            </div>
+          </div>
+          <p class="macro-note" id="macroNote">已按「每周 1-2 次」健身频率调整</p>
+          <div class="result-foot">
+            <div><small>基础代谢 BMR</small><strong id="resultBmr">1,396</strong></div>
+            <div><small>每日总消耗 TDEE</small><strong id="resultTdee">1,919</strong></div>
+            <div><small>瘦体重 LBM</small><strong id="resultLbm">—</strong></div>
+          </div>
+          <div class="budget-history" id="budgetHistoryWrap" hidden>
+            <span class="budget-history-title">最近预算变更</span>
+            <div id="budgetHistory"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="logo" href="index.html">leanfit<span class="logo-dot">.</span></a>
+        <p>轻一点，更好一点。</p>
+      </div>
+      <nav class="footer-links" aria-label="页脚导航">
+        <a href="index.html">今日概览</a>
+        <a href="calculator.html">目标设置</a>
+        <a href="activity.html">运动与训练</a>
+        <a href="weight.html">体重趋势</a>
+        <a href="weekly.html">周报</a>
+        <a href="diet.html">饮食记录</a>
+        <a href="my.html">我的</a>
+      </nav>
+      <p class="copyright">© 2026 leanfit · 适用于健康成年人日常体重管理；孕妇、哺乳期、未成年人、慢性病患者或进食障碍人群请先咨询医生或营养师。</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
