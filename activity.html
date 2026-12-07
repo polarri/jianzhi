@@ -220,6 +220,25 @@
       </section>
 
       <section id="strengthPanel" role="tabpanel" aria-label="力量训练" hidden>
+        <article class="card strength-date-card reveal">
+          <div class="strength-date-row">
+            <div class="strength-date-nav">
+              <button class="date-nav-btn" id="strengthPrevDay" type="button" aria-label="切换到前一天">‹</button>
+              <button class="diet-date-title" id="strengthDateBtn" type="button" aria-label="点击选择任意过去日期，直接跳转">
+                <span class="card-title-sm" id="strengthDateLabel">今天</span>
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M2 6.5h12" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 1.5v2M10.5 1.5v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </button>
+              <button class="date-nav-btn" id="strengthNextDay" type="button" aria-label="切换到后一天" disabled>›</button>
+            </div>
+            <div class="strength-backfill" id="strengthBackfill" hidden>
+              <span class="pill pill-amber">补记中</span>
+              <button class="backfill-today" id="strengthBackToToday" type="button">回到今天</button>
+            </div>
+            <span class="strength-date-hint">补记过去训练：跟练与计时仅限今天</span>
+            <input type="date" id="strengthDatePicker" class="diet-date-picker" aria-label="选择要补记的训练日期" tabindex="-1">
+          </div>
+        </article>
+
         <article class="card plan-card reveal">
           <div id="planCardContent"></div>
         </article>
@@ -328,7 +347,7 @@
           <div class="card-top">
             <div>
               <span class="card-label">动作库</span>
-              <p class="card-title-sm">按部位、器械、难度筛选，查看要点与替代动作</p>
+              <p class="card-title-sm">筛选动作、查看要点，直接加入今日训练或收藏常练动作</p>
             </div>
             <span class="pill" id="actionLibraryCount">0 个动作</span>
           </div>
@@ -342,7 +361,7 @@
             <div class="empty-icon">🔍</div>
             <p>没有符合条件的动作，试试放宽筛选</p>
           </div>
-          <p class="action-library-note">动作库只读：这里只供查阅要点与替代动作，不会写入任何训练记录。</p>
+          <p class="action-library-note">动作可直接加入今日训练或收藏；动作库本身只存要点，不会替你记录组次。</p>
         </article>
       </section>
     </div>

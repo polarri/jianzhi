@@ -106,6 +106,8 @@
           <div class="segmented">
             <label class="seg"><input type="radio" name="setupGoalType" value="cut" checked><span>减脂</span></label>
             <label class="seg"><input type="radio" name="setupGoalType" value="maintain"><span>维持体重</span></label>
+            <label class="seg"><input type="radio" name="setupGoalType" value="bulk"><span>增肌</span></label>
+            <label class="seg"><input type="radio" name="setupGoalType" value="recomp"><span>塑形重组</span></label>
           </div>
         </div>
 
@@ -138,7 +140,7 @@
         <div class="setup-result">
           <div><small>基础代谢 BMR</small><strong id="confirmBmr">—</strong></div>
           <div><small>每日总消耗 TDEE</small><strong id="confirmTdee">—</strong></div>
-          <div><small>目标热量</small><strong id="confirmTarget">—</strong></div>
+          <div><small>目标热量</small><strong id="confirmTarget">—</strong> <span class="pill macro-badge" id="confirmMacroBadge" hidden>自定义</span></div>
           <div><small>蛋白质</small><strong id="confirmProtein">—</strong></div>
           <div><small>碳水</small><strong id="confirmCarbs">—</strong></div>
           <div><small>脂肪</small><strong id="confirmFat">—</strong></div>
@@ -151,7 +153,7 @@
 
         <details class="setup-details">
           <summary>这个数字怎么算的？</summary>
-          <p>基础代谢使用 Mifflin-St Jeor 公式；填写体脂率后会切换为 Katch-McArdle 公式（基于瘦体重）。每日总消耗 = 基础代谢 × 日常活动系数（已包含训练）；减脂目标在此基础上减去所选节奏的热量缺口。蛋白质与脂肪按每周训练次数分配。</p>
+          <p>基础代谢使用 Mifflin-St Jeor 公式；填写体脂率后会切换为 Katch-McArdle 公式（基于瘦体重）。每日总消耗 = 基础代谢 × 日常活动系数；日常活动系数只计算非训练活动（通勤、站立、家务等），不含专门训练。减脂目标在此基础上减去所选节奏的热量缺口。蛋白质与脂肪按每周训练次数分配，训练频率不再计入 TDEE 活动系数。</p>
         </details>
 
         <label class="setup-consent">

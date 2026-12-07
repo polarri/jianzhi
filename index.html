@@ -75,11 +75,22 @@
           <a class="btn btn-primary btn-sm" id="homeFirstMealBtn" href="diet.html">记录第一餐</a>
         </div>
         <p class="home-budget-note" id="budgetBreakdown">目标预算 + 运动回补</p>
+        <p class="home-budget-weekbank" id="homeWeekBank" hidden></p>
+        <p class="home-budget-rest" id="homeRestNote" hidden></p>
+        <button class="btn btn-ghost btn-sm home-end-rest" id="homeEndRestBtn" type="button" hidden>提前结束休息周</button>
 
         <div class="home-metrics">
-          <div class="home-metric">
+          <div class="home-metric" id="homeMetricProtein">
             <div class="home-metric-head"><span>蛋白质</span><strong><span id="homeProtein">0</span> / <span id="homeProteinGoal">—</span> g</strong></div>
             <div class="progress"><span class="progress-fill" id="homeProteinBar"></span></div>
+          </div>
+          <div class="home-metric" id="homeMetricCarbs">
+            <div class="home-metric-head"><span>碳水</span><strong><span id="homeCarbs">0</span> / <span id="homeCarbsGoal">—</span> g</strong></div>
+            <div class="progress"><span class="progress-fill" id="homeCarbsBar"></span></div>
+          </div>
+          <div class="home-metric" id="homeMetricFat">
+            <div class="home-metric-head"><span>脂肪</span><strong><span id="homeFat">0</span> / <span id="homeFatGoal">—</span> g</strong></div>
+            <div class="progress"><span class="progress-fill" id="homeFatBar"></span></div>
           </div>
           <div class="home-metric">
             <div class="home-metric-head"><span>饮水</span><strong><span id="homeWater">0</span> / <span id="homeWaterGoal">2,000</span> ml</strong></div>
@@ -92,7 +103,22 @@
             <div class="home-water-actions">
               <button class="home-water-step" id="homeWaterRemove" type="button" aria-label="减少一杯水">−1 杯</button>
               <button class="home-water-step" id="homeWaterAdd" type="button" aria-label="增加一杯水">+1 杯</button>
+              <button class="home-water-step" id="homeWaterVolumeToggle" type="button" aria-label="按容量记录饮水" aria-expanded="false">+ 容量</button>
+              <button class="home-water-step home-water-caffeine" id="homeWaterCaffeine" type="button" aria-label="记录一次咖啡因">☕ 咖啡因</button>
             </div>
+            <div class="home-water-volume" id="homeWaterVolumePanel" hidden>
+              <div class="home-water-volume-chips">
+                <button class="home-water-chip" type="button" data-water-ml="250">250 ml</button>
+                <button class="home-water-chip" type="button" data-water-ml="350">350 ml</button>
+                <button class="home-water-chip" type="button" data-water-ml="500">500 ml</button>
+                <button class="home-water-chip" type="button" data-water-ml="750">750 ml</button>
+              </div>
+              <div class="home-water-custom">
+                <input id="homeWaterCustomInput" type="number" min="50" max="2000" step="10" inputmode="numeric" placeholder="自定义 50–2000 ml">
+                <button class="home-water-step" id="homeWaterCustomAdd" type="button">记录</button>
+              </div>
+            </div>
+            <div class="home-water-caffeine-tip" id="homeCaffeineTip" hidden>今天已喝咖啡，傍晚后建议换无咖啡因饮品</div>
           </div>
           <div class="home-metric">
             <div class="home-metric-head"><span>运动消耗</span><strong><span id="homeExercise">0</span> kcal</strong></div>
@@ -145,7 +171,10 @@
       <section class="card home-lesson reveal" id="homeLesson" hidden>
         <div class="card-top">
           <span class="card-label">今日一课</span>
-          <span class="pill">每天一更</span>
+          <div class="lesson-top-actions">
+            <button class="lesson-lib-link" type="button" id="lessonLibOpen">知识库 →</button>
+            <span class="pill">每天一更</span>
+          </div>
         </div>
         <div id="lessonBody"></div>
       </section>

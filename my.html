@@ -134,7 +134,7 @@
               </div>
             </div>
             <p class="my-hint">切换后历史数据会自动换算显示，不会丢失；导出文件也会使用当前单位。</p>
-            <div class="field-row">
+            <div class="field-row field-row-3">
               <div class="field">
                 <label for="myWaterTarget">每日饮水目标</label>
                 <div class="input-wrap"><input id="myWaterTarget" type="number" min="500" max="8000" step="100" inputmode="numeric"><span>ml</span></div>
@@ -142,6 +142,10 @@
               <div class="field">
                 <label for="myCupMl">每杯容量</label>
                 <div class="input-wrap"><input id="myCupMl" type="number" min="100" max="1000" step="50" inputmode="numeric"><span>ml</span></div>
+              </div>
+              <div class="field">
+                <label for="myStepsTarget">每日步数目标</label>
+                <div class="input-wrap"><input id="myStepsTarget" type="number" min="1000" max="30000" step="500" inputmode="numeric"><span>步</span></div>
               </div>
             </div>
             <p class="my-hint" id="myWaterSummary">每天约 8 杯。</p>
@@ -162,6 +166,36 @@
                 <span><strong>体型照片</strong><small>在体重页显示照片入口（仍默认隐藏）</small></span>
                 <span class="toggle-switch"><input id="myPhotoEnabled" type="checkbox"><span aria-hidden="true"></span></span>
               </label>
+              <label class="pref-switch">
+                <span><strong>周末热量银行</strong><small>工作日少吃一点，把额度存到周末，一周总额不变</small></span>
+                <span class="toggle-switch"><input id="myWeekendBankEnabled" type="checkbox"><span aria-hidden="true"></span></span>
+              </label>
+            </div>
+            <div class="field" id="myWeekendBankCutField" hidden>
+              <label for="myWeekendBankCut">工作日每天少摄入（0–300 kcal）</label>
+              <div class="input-wrap"><input id="myWeekendBankCut" type="number" min="0" max="300" step="10" inputmode="numeric"><span>kcal</span></div>
+            </div>
+            <p class="my-hint" id="myWeekendBankHint" hidden>工作日 −100 / 周末 +250 kcal，一周总额不变。</p>
+            <div class="field-row">
+              <div class="field">
+                <label for="myMilestoneStep">阶段里程碑步长</label>
+                <select id="myMilestoneStep">
+                  <option value="2">每 2 kg</option>
+                  <option value="3">每 3 kg</option>
+                  <option value="4">每 4 kg</option>
+                  <option value="5">每 5 kg</option>
+                </select>
+              </div>
+            </div>
+            <div class="pref-switches">
+              <label class="pref-switch">
+                <span><strong>休息周</strong><small>连续减脂每 N 周安排 1 周按维持热量吃，防止代谢适应</small></span>
+                <span class="toggle-switch"><input id="myRestWeekEnabled" type="checkbox"><span aria-hidden="true"></span></span>
+              </label>
+            </div>
+            <div class="field" id="myRestWeekIntervalField" hidden>
+              <label for="myRestWeekInterval">每隔多少周安排休息周（6–16 周）</label>
+              <div class="input-wrap"><input id="myRestWeekInterval" type="number" min="6" max="16" step="1" inputmode="numeric"><span>周</span></div>
             </div>
             <button class="btn btn-primary btn-sm" type="submit">保存偏好</button>
           </form>
@@ -175,7 +209,7 @@
             </div>
             <span class="pill" id="notifyStatus">未开启</span>
           </div>
-          <p class="my-hint" id="notifyHelp">需要允许浏览器通知；仅在页面打开时提醒，关闭页面不会收到通知。安装到桌面并保持打开最稳定。</p>
+          <p class="my-hint" id="notifyHelp">需要允许浏览器通知；仅在页面打开时发送提醒，关闭页面后不会收到。建议晚间打开本页记录饮食，提醒更准时。</p>
           <button class="btn btn-ghost btn-sm" id="notifyBtn" type="button">开启浏览器通知</button>
           <div class="reminder-list">
             <div class="reminder-item">
@@ -234,7 +268,7 @@
             <div class="my-subhead"><span>导入</span><small>先预览，再选择覆盖或合并</small></div>
             <input id="importFile" type="file" accept="application/json,.json" hidden>
             <button class="btn btn-ghost btn-sm" id="importBtn" type="button">选择 JSON 备份导入</button>
-            <p class="my-hint">合并时同日期的体重以导入文件为准；当前个人资料与目标保留。</p>
+            <p class="my-hint">合并时同日期的体重以导入文件为准；当前个人资料与目标保留。自定义食物按名称去重（同名保留当前的）、收藏食物取并集、经期记录按日期补入、成就徽章取并集（同名保留较早解锁日期）。</p>
           </div>
           <div class="data-section" id="dataOverview"></div>
           <div class="data-section" id="achievements"></div>

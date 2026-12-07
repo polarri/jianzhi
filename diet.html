@@ -62,6 +62,7 @@
             <div class="diet-head-actions">
               <button class="copy-yesterday" id="mealPlanBtn" type="button">今日推荐</button>
               <button class="copy-yesterday" id="estimateBtn" type="button">估算一顿</button>
+
               <button class="copy-yesterday" id="copyYesterdayBtn" type="button">复制昨天</button>
               <span class="pill pill-green" id="dietRemainPill">剩余 1,420 kcal</span>
             </div>
@@ -123,6 +124,12 @@
             <div class="fasting-progress" id="fastingProgressWrap" hidden>
               <div class="progress fasting-bar-track"><span class="progress-fill" id="fastingBar"></span></div>
             </div>
+            <div class="fasting-stage" id="fastingStage" hidden></div>
+            <div class="fasting-actions" id="fastingActions" hidden>
+              <button class="fasting-now-btn" id="fastingStartNowBtn" type="button">现在开始断食</button>
+              <button class="fasting-now-btn fasting-now-btn-end" id="fastingEndNowBtn" type="button" hidden>提前结束断食</button>
+            </div>
+            <div class="fasting-stats" id="fastingStats" hidden></div>
             <div class="fasting-panel" id="fastingPanel" hidden>
               <div class="fasting-panel-row">
                 <label class="fasting-switch">
@@ -135,9 +142,32 @@
                 <div class="filter-chips fasting-plan-chips" id="fastingPlanChips" role="group" aria-label="选择断食方案">
                   <button class="chip" type="button" data-fasting-plan="14:10">14:10</button>
                   <button class="chip active" type="button" data-fasting-plan="16:8">16:8</button>
+                  <button class="chip" type="button" data-fasting-plan="18:6">18:6</button>
+                  <button class="chip" type="button" data-fasting-plan="20:4">20:4</button>
+                  <button class="chip" type="button" data-fasting-plan="5:2">5:2</button>
+                  <button class="chip" type="button" data-fasting-plan="custom">自定义</button>
                 </div>
               </div>
-              <div class="fasting-panel-row">
+              <div class="fasting-panel-row" id="fastingCustomRow" hidden>
+                <span class="fasting-panel-label">禁食时长</span>
+                <input class="fasting-time fasting-hours" id="fastingCustomHours" type="number" min="12" max="23" step="1" value="16">
+                <span class="fasting-unit">小时（12–23）</span>
+                <small class="fasting-end-hint" id="fastingCustomHint">进食 8 小时</small>
+              </div>
+              <div class="fasting-panel-row" id="fastingWeeklyRow" hidden>
+                <span class="fasting-panel-label">断食日</span>
+                <div class="filter-chips fasting-weekday-chips" id="fastingWeekdayChips" role="group" aria-label="选择每周断食日">
+                  <button class="chip active" type="button" data-fast-weekday="1">周一</button>
+                  <button class="chip" type="button" data-fast-weekday="2">周二</button>
+                  <button class="chip" type="button" data-fast-weekday="3">周三</button>
+                  <button class="chip active" type="button" data-fast-weekday="4">周四</button>
+                  <button class="chip" type="button" data-fast-weekday="5">周五</button>
+                  <button class="chip" type="button" data-fast-weekday="6">周六</button>
+                  <button class="chip" type="button" data-fast-weekday="7">周日</button>
+                </div>
+                <small class="fasting-end-hint">选 2 天，断食日目标 600 kcal</small>
+              </div>
+              <div class="fasting-panel-row" id="fastingStartRow">
                 <span class="fasting-panel-label">窗口开始</span>
                 <input class="fasting-time" id="fastingStart" type="time" value="12:00" step="60">
                 <small class="fasting-end-hint" id="fastingEndHint">结束时间 20:00</small>
@@ -155,7 +185,7 @@
         <article class="card food-library reveal">
           <div class="card-top">
             <span class="card-label">食物库</span>
-            <span class="card-hint">选择餐次后点击「+」添加</span>
+            <button class="card-link-btn" id="mealSetBtn" type="button">我的套餐</button>
           </div>
 
           <div class="meal-type-row">
@@ -242,6 +272,14 @@
 
   <div class="confirm-overlay estimate-overlay" id="estimateOverlay" hidden>
     <div class="confirm-dialog estimate-dialog" role="dialog" aria-modal="true" aria-labelledby="estimateTitle"></div>
+  </div>
+
+  <div class="confirm-overlay meal-set-overlay" id="mealSetOverlay" hidden>
+    <div class="confirm-dialog meal-set-dialog" role="dialog" aria-modal="true" aria-labelledby="mealSetTitle"></div>
+  </div>
+
+  <div class="confirm-overlay meal-edit-overlay" id="mealEditOverlay" hidden>
+    <div class="confirm-dialog meal-edit-dialog" role="dialog" aria-modal="true" aria-label="编辑饮食记录"></div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
